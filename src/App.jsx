@@ -328,7 +328,7 @@ export default function App() {
                     style={{ opacity: portraitOpacity, transform: `translate3d(0, ${portraitY}vh, 0)` }}
                   >
                     <img
-                      src="/hero_page.jpeg"
+                      src="/hero_page.png"
                       alt={`${profileData.name} portrait`}
                       className="moon-hero-portrait"
                       onError={(e) => {
