@@ -75,6 +75,8 @@ const IconClose = () => (
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
+const GRID_SIZE = 56; // must match --grid-size in App.css
+
 const NAV_LINKS = [
   { id: "about", label: "About" },
   { id: "skills", label: "Skills" },
@@ -107,6 +109,8 @@ export default function App() {
   const [pendingSection, setPendingSection] = useState(null);
 
   const heroSceneRef = useRef(null);
+  const gridRef = useRef(null);
+  const cellRef = useRef(null);
   const themeClass = darkMode ? "dark" : "light";
 
   const goToPage = (page) => {
@@ -132,6 +136,30 @@ export default function App() {
       return;
     }
     scrollToId(id);
+  };
+
+  // Hover grid: reveal grid lines around the cursor and light up the square under it
+  const handleHeroPointerMove = (e) => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    grid.style.setProperty("--mx", `${x}px`);
+    grid.style.setProperty("--my", `${y}px`);
+    grid.classList.add("active");
+
+    if (cellRef.current) {
+      const cx = Math.floor(x / GRID_SIZE) * GRID_SIZE;
+      const cy = Math.floor(y / GRID_SIZE) * GRID_SIZE;
+      cellRef.current.style.transform = `translate(${cx}px, ${cy}px)`;
+    }
+  };
+
+  const handleHeroPointerLeave = () => {
+    if (gridRef.current) gridRef.current.classList.remove("active");
   };
 
   useEffect(() => {
@@ -381,13 +409,22 @@ export default function App() {
           <div>
             {/* PINNED HERO */}
             <section ref={heroSceneRef} className="moon-scroll-track" aria-label="Portfolio Hero">
-              <div className="moon-sticky-stage">
+              <div
+                className="moon-sticky-stage"
+                onPointerMove={handleHeroPointerMove}
+                onPointerLeave={handleHeroPointerLeave}
+              >
                 <div className="moon-scene-one">
                   <div
                     className="moon-hero-bg-layer"
                     style={{ transform: `translate3d(0, ${bgY}vh, 0)` }}
                     aria-hidden="true"
                   />
+
+                  {/* Hover grid */}
+                  <div ref={gridRef} className="moon-hero-grid" aria-hidden="true">
+                    <div ref={cellRef} className="moon-hero-grid-cell" />
+                  </div>
 
                   <div
                     className="moon-hero-headline-wrap"

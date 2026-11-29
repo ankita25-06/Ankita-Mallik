@@ -228,6 +228,40 @@ body {
   will-change: transform;
 }
 
+/* Hover grid: lines appear in a soft circle around the cursor */
+.moon-hero-grid {
+  --grid-size: 56px;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  background-image:
+    linear-gradient(rgba(245, 213, 224, 0.28) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(245, 213, 224, 0.28) 1px, transparent 1px),
+    radial-gradient(circle 220px at var(--mx, -999px) var(--my, -999px), rgba(102, 103, 171, 0.2), transparent 100%);
+  background-size: var(--grid-size) var(--grid-size), var(--grid-size) var(--grid-size), 100% 100%;
+  -webkit-mask-image: radial-gradient(circle 220px at var(--mx, -999px) var(--my, -999px), #000 0%, transparent 100%);
+  mask-image: radial-gradient(circle 220px at var(--mx, -999px) var(--my, -999px), #000 0%, transparent 100%);
+}
+
+.moon-hero-grid.active {
+  opacity: 1;
+}
+
+/* The single square under the cursor */
+.moon-hero-grid-cell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--grid-size);
+  height: var(--grid-size);
+  background: rgba(143, 155, 232, 0.28);
+  border: 1px solid rgba(245, 213, 224, 0.5);
+  transition: transform 0.12s ease-out;
+}
+
 .moon-hero-headline-wrap {
   position: absolute;
   top: 12vh;
@@ -1146,6 +1180,7 @@ body {
   html { scroll-behavior: auto; }
   .moon-scroll-track { height: auto; }
   .moon-sticky-stage { position: relative; height: 100vh; }
+  .moon-hero-grid-cell { transition: none; }
   .moon-hero-bg-layer,
   .moon-hero-headline-wrap,
   .moon-hero-portrait-wrap {
