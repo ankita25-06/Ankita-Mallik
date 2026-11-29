@@ -328,12 +328,12 @@ export default function App() {
                     style={{ opacity: portraitOpacity, transform: `translate3d(0, ${portraitY}vh, 0)` }}
                   >
                     <img
-                      src="/hero_portrait.png"
+                      src="/hero_page.jpeg"
                       alt={`${profileData.name} portrait`}
                       className="moon-hero-portrait"
                       onError={(e) => {
                         e.target.onerror = null;
-                        e.target.src = "/pixel_image.png";
+                        e.target.src = "/about_page.jpeg";
                       }}
                     />
                   </div>
@@ -354,12 +354,12 @@ export default function App() {
             <div className="hero-grid moon-content-start fullscreen-section">
               <div className={`avatar-frame moon-avatar-frame ${themeClass}`}>
                 <img
-                  src="/pixel_image.png"
+                  src="/about_page.jpeg"
                   alt="Ankita Mallik Pixel Art"
                   className="avatar-img"
                   onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = "/pixel_image.jpg";
+                    e.target.src = "/about_page.jpeg";
                   }}
                 />
               </div>
