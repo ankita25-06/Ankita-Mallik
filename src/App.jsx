@@ -309,7 +309,7 @@ export default function App() {
           Accept: "application/json"
         },
         body: JSON.stringify({
-          access_key: "YOUR_WEB3FORMS_ACCESS_KEY_HERE",
+          access_key: "8e80507d-e759-4a62-8842-0d9d70d64375",
           name: formData.name,
           email: formData.email,
           message: formData.message,
