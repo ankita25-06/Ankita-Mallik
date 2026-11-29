@@ -1189,119 +1189,153 @@ body {
   }
 }
 
-/* ===== Skills: purple waves + one-by-one pop ===== */
-/* Paste this at the END of your App.css (nothing else in the CSS changes) */
+/* ===== Skills slideshow + wave footer ===== */
+/* Paste at the END of your ORIGINAL App.css (and delete the earlier skills-waves block if you pasted it) */
 
-/* Experience now sits alone, so use a single column */
-.middle-grid.experience-only {
-  grid-template-columns: 1fr;
-  margin-bottom: 0;
-}
+.portfolio-card.fullscreen-card { padding-bottom: 0; }
 
-.skills-wave-section {
-  padding-top: 36px;
-  margin-bottom: 48px;
-}
+/* ---- Skills slideshow ---- */
+.skills-slideshow { width: 100%; }
 
-.skills-wave-stage {
+.skills-slides {
   position: relative;
-  min-height: 320px;
+  height: 260px;
+}
+
+.skill-slide {
+  position: absolute;
+  inset: 0;
   border-radius: 24px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 10px;
+  text-align: left;
+  aspect-ratio: auto;
+  box-shadow: 0 12px 30px rgba(108, 59, 110, 0.35);
+  opacity: 0;
+  transform: translateX(40px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.skill-slide.active {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  pointer-events: auto;
+}
+
+.skill-slide-count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  opacity: 0.75;
+}
+
+.skill-slide-name {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.skill-slide-blurb {
+  font-size: 0.98rem;
+  line-height: 1.55;
+  font-weight: 500;
+  opacity: 0.92;
+  max-width: 34ch;
+}
+
+.skills-dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.skills-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  background: rgba(143, 155, 232, 0.35);
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.skills-dot.active {
+  width: 28px;
+  background: #9b6bff;
+}
+
+/* ---- Footer with waves ---- */
+.site-footer {
+  position: relative;
+  margin-top: 56px;
+  min-height: 260px;
   overflow: hidden;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  padding: 40px 20px;
-  background: linear-gradient(160deg, rgba(143, 155, 232, 0.08), rgba(108, 59, 110, 0.14));
+  background: linear-gradient(180deg, transparent 0%, rgba(66, 13, 75, 0.55) 45%, #210635 100%);
 }
 
-.skills-wave-section.dark .skills-wave-stage {
-  background: linear-gradient(160deg, #1b102c, #0c0918);
-  border: 1px solid rgba(143, 155, 232, 0.2);
-}
-
-.skills-wave-section.light .skills-wave-stage {
-  border: 1px solid rgba(108, 59, 110, 0.18);
-}
-
-/* Waves */
-.skills-waves {
+.footer-waves {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  color: #9b6bff; /* purple line colour */
+  color: #9b6bff;
 }
 
-.skills-wave {
+.footer-wave {
   position: absolute;
   left: 0;
   width: 200%;
   height: 140px;
-  opacity: 0;
-  transition: opacity 0.8s ease;
-  animation: wave-slide 14s linear infinite;
-  animation-play-state: paused;
+  animation: wave-slide 16s linear infinite;
 }
 
-.skills-wave-stage.in-view .skills-wave {
-  opacity: 1;
-  animation-play-state: running;
-}
-
-.wave-a { top: 14%; animation-duration: 16s; }
-.wave-b { top: 38%; animation-duration: 11s; animation-direction: reverse; color: #c4a6ff; }
-.wave-c { top: 62%; animation-duration: 20s; color: #7a4fd6; }
+.footer-wave.wave-a { top: 8%;  animation-duration: 16s; }
+.footer-wave.wave-b { top: 28%; animation-duration: 11s; animation-direction: reverse; color: #c4a6ff; }
+.footer-wave.wave-c { top: 48%; animation-duration: 20s; color: #7a4fd6; }
 
 @keyframes wave-slide {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
 }
 
-/* Skills */
-.skills-pop-row {
+.footer-content {
   position: relative;
   z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
-  max-width: 820px;
+  text-align: center;
+  padding: 0 20px 28px;
+  color: #f5d5e0;
 }
 
-.skill-pop {
-  padding: 14px 26px;
-  border-radius: 999px;
+.footer-name {
+  font-family: "Bagel Fat One", "Arial Black", system-ui, sans-serif;
+  font-size: 1.5rem;
+}
+
+.footer-note {
+  margin-top: 4px;
   font-size: 0.95rem;
-  font-weight: 700;
-  color: #ffffff;
-  box-shadow: 0 8px 22px rgba(108, 59, 110, 0.35);
-  opacity: 0;
-  transform: scale(0) translateY(24px);
+  color: #e4e7ff;
 }
 
-.skill-pop.show {
-  animation:
-    skill-pop-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
-    skill-bob 4s ease-in-out 1.4s infinite;
-}
-
-@keyframes skill-pop-in {
-  0%   { opacity: 0; transform: scale(0) translateY(24px); }
-  60%  { opacity: 1; transform: scale(1.18) translateY(-6px); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-@keyframes skill-bob {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-6px); }
+.footer-copy {
+  margin-top: 10px;
+  font-size: 0.78rem;
+  opacity: 0.7;
 }
 
 @media (max-width: 640px) {
-  .skills-wave-stage { min-height: 380px; }
-  .skill-pop { padding: 12px 20px; font-size: 0.88rem; }
+  .skills-slides { height: 300px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skills-wave { animation: none; opacity: 1; }
-  .skill-pop { opacity: 1; transform: none; animation: none !important; }
+  .footer-wave { animation: none; }
+  .skill-slide { transition: none; }
 }
