@@ -337,6 +337,8 @@ export default function App() {
     yearBadge: "'26",
     greeting: "Hello!",
     tagline: "Hope you enjoy my portfolio!",
+    aboutShort:
+      "I'm Ankita, a Computer Science & Engineering student at IIIT Bhubaneswar. Right now I'm working as a Software Engineering Intern on web deployment, QA testing and WordPress migrations, and building Zenith, an agentic AI study planner.",
     about:
       "I am a Computer Science & Engineering student passionate about building intelligent, practical web and AI solutions. My journey spans full-stack web development, machine learning, and multi-agent AI systems. Currently, as a Software Engineering Intern, I work on production web deployment, debugging, custom WordPress migrations, QA testing, and building scalable web applications for real-world clients. On the project front, I am actively engineering Zenith—an Agentic AI system designed to craft personalized master study plans for students—alongside ML projects like FelineHub and interactive AI game arenas.",
     aboutExtended:
@@ -558,7 +560,7 @@ export default function App() {
                   <span className="wave-emoji">👋</span>
                 </div>
 
-                <p className={`hero-about ${themeClass}`}>{profileData.about}</p>
+                <p className={`hero-about ${themeClass}`}>{profileData.aboutShort}</p>
                 <p className={`hero-tagline ${themeClass}`}>{profileData.tagline}</p>
 
                 <div style={{ marginBottom: "24px" }}>
