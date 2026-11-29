@@ -97,6 +97,15 @@ const PORTFOLIO_LETTERS = [
   { char: "o", scale: 1.1,  tilt: -9, yOffset: -5 }
 ];
 
+// One wave period = 600 units; the path repeats 4 times (2400 wide) so a -50% slide loops seamlessly
+const WAVE_PATH = "M0 100 Q150 30 300 100 T600 100 T900 100 T1200 100 T1500 100 T1800 100 T2100 100 T2400 100";
+
+const WAVE_LAYERS = [
+  { cls: "wave-a", opacity: 0.85, width: 2.5 },
+  { cls: "wave-b", opacity: 0.55, width: 2 },
+  { cls: "wave-c", opacity: 0.35, width: 1.5 }
+];
+
 export default function App() {
   const [darkMode, setDarkMode] = useState(true);
   const [currentPage, setCurrentPage] = useState("home");
@@ -107,10 +116,12 @@ export default function App() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pendingSection, setPendingSection] = useState(null);
+  const [skillsVisible, setSkillsVisible] = useState(false);
 
   const heroSceneRef = useRef(null);
   const gridRef = useRef(null);
   const cellRef = useRef(null);
+  const skillsRef = useRef(null);
   const themeClass = darkMode ? "dark" : "light";
 
   const goToPage = (page) => {
@@ -171,6 +182,35 @@ export default function App() {
       return () => clearTimeout(timer);
     }
   }, [currentPage, pendingSection]);
+
+  // Skills: start the one-by-one pop when the section scrolls into view
+  useEffect(() => {
+    if (currentPage !== "home") {
+      setSkillsVisible(false); // replay the pop when coming back to the home page
+      return;
+    }
+
+    const el = skillsRef.current;
+    if (!el) return;
+
+    if (!("IntersectionObserver" in window)) {
+      setSkillsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting) {
+          setSkillsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [currentPage]);
 
   useEffect(() => {
     if (currentPage !== "home") {
@@ -520,19 +560,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* SKILLS & EXPERIENCE */}
-            <div id="skills" className={`middle-grid fullscreen-section nav-target ${themeClass}`}>
-              <div>
-                <h2 className="section-title moon-section-title">Skills</h2>
-                <div className="skills-grid">
-                  {profileData.skills.map((skill, index) => (
-                    <div key={index} className="skill-card moon-skill-card">
-                      {skill}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
+            {/* EXPERIENCE */}
+            <div id="experience" className={`middle-grid experience-only fullscreen-section nav-target ${themeClass}`}>
               <div>
                 <h2 className="section-title moon-section-title">Experience</h2>
                 <div className="experience-list">
@@ -544,6 +573,47 @@ export default function App() {
                         {exp.title} – <span>{exp.company}</span>
                       </div>
                       <div className={`experience-desc ${themeClass}`}>{exp.description}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* SKILLS — purple waves, skills pop out one by one (sits right under Experience) */}
+            <div id="skills" ref={skillsRef} className={`skills-wave-section fullscreen-section nav-target ${themeClass}`}>
+              <h2 className="section-title moon-section-title" style={{ textAlign: "center" }}>Skills</h2>
+
+              <div className={`skills-wave-stage ${skillsVisible ? "in-view" : ""}`}>
+                {/* Animated purple wave lines */}
+                <div className="skills-waves" aria-hidden="true">
+                  {WAVE_LAYERS.map((layer) => (
+                    <svg
+                      key={layer.cls}
+                      className={`skills-wave ${layer.cls}`}
+                      viewBox="0 0 2400 200"
+                      preserveAspectRatio="none"
+                    >
+                      <path
+                        d={WAVE_PATH}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={layer.width}
+                        strokeOpacity={layer.opacity}
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </svg>
+                  ))}
+                </div>
+
+                {/* Skills popping out one by one */}
+                <div className="skills-pop-row">
+                  {profileData.skills.map((skill, index) => (
+                    <div
+                      key={skill}
+                      className={`skill-pop moon-skill-card ${skillsVisible ? "show" : ""}`}
+                      style={{ animationDelay: `${0.25 + index * 0.18}s` }}
+                    >
+                      {skill}
                     </div>
                   ))}
                 </div>
