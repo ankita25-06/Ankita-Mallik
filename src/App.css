@@ -79,11 +79,97 @@ body {
   padding-right: clamp(20px, 5vw, 72px);
 }
 
-/* Dark Mode Toggle Button */
-.theme-toggle-btn {
+/* Sections reached from the header links stop below the fixed header */
+.nav-target {
+  scroll-margin-top: 84px;
+}
+
+/* Extra top space on inner pages so the fixed header doesn't cover the content */
+.page-offset {
+  padding-top: 72px;
+}
+
+/* ===== Header / Navigation ===== */
+.site-header {
   position: fixed;
-  top: 24px;
-  right: 28px;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 40;
+  background: rgba(33, 6, 53, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(143, 155, 232, 0.2);
+}
+
+.site-header-inner {
+  max-width: 1440px;
+  height: 64px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 56px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.site-brand {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: "Bagel Fat One", "Arial Black", system-ui, sans-serif;
+  font-size: 1.25rem;
+  color: #F5D5E0;
+  white-space: nowrap;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  margin-right: 12px;
+}
+
+.site-nav-link {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #e4e7ff;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.site-nav-link:hover {
+  background: rgba(143, 155, 232, 0.2);
+  color: #ffffff;
+}
+
+.site-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu-btn {
+  display: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(143, 155, 232, 0.3);
+  background: transparent;
+  color: #F5D5E0;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Theme toggle (sits inside the header) */
+.theme-toggle-btn {
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -93,8 +179,6 @@ body {
   justify-content: center;
   cursor: pointer;
   transition: all 0.2s ease;
-  z-index: 30;
-  box-shadow: 0 8px 20px rgba(12, 9, 24, 0.18);
 }
 
 .theme-toggle-btn.light {
@@ -109,11 +193,11 @@ body {
   border: 1px solid rgba(143, 155, 232, 0.3);
 }
 
-/* ===== Pinned scroll scene: hero → dark statement ===== */
+/* ===== Pinned hero ===== */
 .moon-scroll-track {
   position: relative;
   width: 100%;
-  height: 260vh; /* longer = slower animation */
+  height: 200vh; /* longer = slower animation */
 }
 
 .moon-sticky-stage {
@@ -125,8 +209,7 @@ body {
   background: linear-gradient(170deg, #420D4B 0%, #210635 78%);
 }
 
-.moon-scene-one,
-.moon-scene-two {
+.moon-scene-one {
   position: absolute;
   inset: 0;
 }
@@ -147,7 +230,7 @@ body {
 
 .moon-hero-headline-wrap {
   position: absolute;
-  top: 10vh;
+  top: 12vh;
   left: 0;
   right: 0;
   z-index: 2;
@@ -235,29 +318,6 @@ body {
   filter: drop-shadow(0 18px 40px rgba(12, 9, 24, 0.5));
 }
 
-/* Scene 2: dark statement fades in over the same pinned screen */
-.moon-scene-two {
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: 0 clamp(24px, 6vw, 96px);
-  background: radial-gradient(circle at center, #420D4B, #210635 78%);
-  pointer-events: none;
-}
-
-.moon-statement-text {
-  max-width: 920px;
-  margin: 0;
-  font-size: clamp(1.5rem, 3.6vw, 2.85rem);
-  font-weight: 800;
-  line-height: 1.28;
-  letter-spacing: -0.02em;
-  color: #F5D5E0;
-  will-change: transform, opacity;
-}
-
 /* About & Education Section */
 .hero-grid {
   display: grid;
@@ -280,6 +340,11 @@ body {
   display: flex;
   justify-content: center;
   align-items: flex-start;
+}
+
+/* Taller About image */
+.avatar-frame.tall-about-frame {
+  height: clamp(680px, 92vh, 1000px);
 }
 
 .avatar-frame.light {
@@ -778,7 +843,7 @@ body {
   color: #38bdf8;
 }
 
-/* Dedicated Internship Page */
+/* Dedicated Internship / About Pages */
 .back-btn {
   display: inline-flex;
   align-items: center;
@@ -1034,27 +1099,57 @@ body {
   border: 1px solid rgba(143, 155, 232, 0.28);
 }
 
+/* ===== Responsive ===== */
+@media (max-width: 820px) {
+  .menu-btn {
+    display: flex;
+  }
+
+  .site-nav {
+    display: none;
+    position: absolute;
+    top: 64px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    margin: 0;
+    padding: 10px clamp(16px, 4vw, 56px) 16px;
+    background: rgba(33, 6, 53, 0.97);
+    border-bottom: 1px solid rgba(143, 155, 232, 0.2);
+  }
+
+  .site-nav.open {
+    display: flex;
+  }
+
+  .site-nav-link {
+    text-align: left;
+    padding: 12px 14px;
+    font-size: 1rem;
+  }
+
+  .site-header-actions {
+    margin-left: auto;
+  }
+}
+
 @media (max-width: 640px) {
   .moon-hero-wordmark { font-size: 12vw; }
   .moon-hero-subrow { padding-left: 8px; }
   .moon-hero-portrait-wrap { height: 72vh; }
+  .avatar-frame.tall-about-frame { height: clamp(520px, 80vh, 720px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   .moon-scroll-track { height: auto; }
-  .moon-sticky-stage { position: relative; height: auto; overflow: visible; }
-  .moon-scene-one { position: relative; height: 100vh; }
-  .moon-scene-two { position: relative; min-height: 50vh; }
+  .moon-sticky-stage { position: relative; height: 100vh; }
   .moon-hero-bg-layer,
   .moon-hero-headline-wrap,
-  .moon-hero-portrait-wrap,
-  .moon-scene-two,
-  .moon-statement-text {
+  .moon-hero-portrait-wrap {
     transform: none !important;
     opacity: 1 !important;
   }
-}
-
-.avatar-frame.tall-about-frame {
-  height: clamp(580px, 78vh, 860px);
 }

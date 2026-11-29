@@ -58,7 +58,30 @@ const IconArrowLeft = () => (
   </svg>
 );
 
+const IconMenu = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="3" y1="6" x2="21" y2="6"/>
+    <line x1="3" y1="12" x2="21" y2="12"/>
+    <line x1="3" y1="18" x2="21" y2="18"/>
+  </svg>
+);
+
+const IconClose = () => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <line x1="18" y1="6" x2="6" y2="18"/>
+    <line x1="6" y1="6" x2="18" y2="18"/>
+  </svg>
+);
+
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+const NAV_LINKS = [
+  { id: "about", label: "About" },
+  { id: "skills", label: "Skills" },
+  { id: "projects", label: "Projects" },
+  { id: "internships", label: "Internships" },
+  { id: "contact", label: "Contact" }
+];
 
 const PORTFOLIO_LETTERS = [
   { char: "P", scale: 1.15, tilt: -9, yOffset: -6 },
@@ -80,6 +103,8 @@ export default function App() {
   const [submitted, setSubmitted] = useState(false);
   const [hoveredCard, setHoveredCard] = useState(null);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [pendingSection, setPendingSection] = useState(null);
 
   const heroSceneRef = useRef(null);
   const themeClass = darkMode ? "dark" : "light";
@@ -88,6 +113,36 @@ export default function App() {
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  const scrollToId = (id) => {
+    if (id === "top") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  // Header links: scroll on the home page, or go home first from other pages
+  const goToSection = (id) => {
+    setMenuOpen(false);
+    if (currentPage !== "home") {
+      setPendingSection(id);
+      setCurrentPage("home");
+      return;
+    }
+    scrollToId(id);
+  };
+
+  useEffect(() => {
+    if (currentPage === "home" && pendingSection) {
+      const timer = setTimeout(() => {
+        scrollToId(pendingSection);
+        setPendingSection(null);
+      }, 60);
+      return () => clearTimeout(timer);
+    }
+  }, [currentPage, pendingSection]);
 
   useEffect(() => {
     if (currentPage !== "home") {
@@ -173,7 +228,6 @@ export default function App() {
   const profileData = {
     name: "Ankita Mallik",
     yearBadge: "'26",
-    statement: "Thoughtful code, curious systems, and quiet night-sky focus.",
     greeting: "Hello!",
     tagline: "Hope you enjoy my portfolio!",
     about:
@@ -269,34 +323,63 @@ export default function App() {
     }
   };
 
-  // Scroll-driven values (p goes 0 -> 1 across the 260vh pinned scene)
+  // Scroll-driven values (p goes 0 -> 1 across the pinned hero)
   const p = scrollProgress;
-  const headlineOpacity = clamp01(1 - p * 2.4);
-  const headlineY = -p * 18;
-  const portraitY = p * 34;
-  const portraitOpacity = clamp01(1 - (p - 0.2) * 2.2);
+  const headlineOpacity = clamp01(1 - p * 2);
+  const headlineY = -p * 22;
+  const portraitY = p * 40;
+  const portraitOpacity = clamp01(1 - (p - 0.3) * 1.6);
   const bgY = p * 14;
-  const sceneTwoOpacity = clamp01((p - 0.3) / 0.3);
-  const statementOpacity = clamp01((p - 0.55) / 0.25);
-  const statementY = (1 - statementOpacity) * 28;
 
   return (
     <div className={`app-container moon-theme fullscreen-shell ${themeClass}`}>
       <div className={`portfolio-card moon-card fullscreen-card ${themeClass}`}>
-        {/* Dark/Light Mode Toggle */}
-        <button
-          type="button"
-          onClick={() => setDarkMode(!darkMode)}
-          className={`theme-toggle-btn moon-toggle ${themeClass}`}
-          title="Toggle Theme"
-        >
-          {darkMode ? <IconSun /> : <IconMoon />}
-        </button>
+        {/* ==================== HEADER / NAVIGATION ==================== */}
+        <header className="site-header">
+          <div className="site-header-inner">
+            <button type="button" className="site-brand" onClick={() => goToSection("top")}>
+              {profileData.name}
+            </button>
+
+            <nav className={`site-nav ${menuOpen ? "open" : ""}`} aria-label="Main navigation">
+              {NAV_LINKS.map((link) => (
+                <button
+                  key={link.id}
+                  type="button"
+                  className="site-nav-link"
+                  onClick={() => goToSection(link.id)}
+                >
+                  {link.label}
+                </button>
+              ))}
+            </nav>
+
+            <div className="site-header-actions">
+              <button
+                type="button"
+                onClick={() => setDarkMode(!darkMode)}
+                className={`theme-toggle-btn moon-toggle ${themeClass}`}
+                title="Toggle Theme"
+              >
+                {darkMode ? <IconSun /> : <IconMoon />}
+              </button>
+              <button
+                type="button"
+                className="menu-btn"
+                onClick={() => setMenuOpen(!menuOpen)}
+                aria-label="Toggle menu"
+                aria-expanded={menuOpen}
+              >
+                {menuOpen ? <IconClose /> : <IconMenu />}
+              </button>
+            </div>
+          </div>
+        </header>
 
         {/* ==================== PAGE 1: HOME ==================== */}
         {currentPage === "home" && (
           <div>
-            {/* PINNED SCROLL SCENE: hero -> dark statement */}
+            {/* PINNED HERO */}
             <section ref={heroSceneRef} className="moon-scroll-track" aria-label="Portfolio Hero">
               <div className="moon-sticky-stage">
                 <div className="moon-scene-one">
@@ -346,20 +429,11 @@ export default function App() {
                     />
                   </div>
                 </div>
-
-                <div className="moon-scene-two" style={{ opacity: sceneTwoOpacity }}>
-                  <p
-                    className="moon-statement-text"
-                    style={{ opacity: statementOpacity, transform: `translate3d(0, ${statementY}px, 0)` }}
-                  >
-                    {profileData.statement}
-                  </p>
-                </div>
               </div>
             </section>
 
             {/* ABOUT & EDUCATION */}
-            <div className="hero-grid moon-content-start fullscreen-section">
+            <div id="about" className="hero-grid moon-content-start fullscreen-section nav-target">
               <div className={`avatar-frame tall-about-frame moon-avatar-frame ${themeClass}`}>
                 <img
                   src="/about_page.jpeg"
@@ -410,7 +484,7 @@ export default function App() {
             </div>
 
             {/* SKILLS & EXPERIENCE */}
-            <div className={`middle-grid fullscreen-section ${themeClass}`}>
+            <div id="skills" className={`middle-grid fullscreen-section nav-target ${themeClass}`}>
               <div>
                 <h2 className="section-title moon-section-title">Skills</h2>
                 <div className="skills-grid">
@@ -440,7 +514,7 @@ export default function App() {
             </div>
 
             {/* PROJECTS SECTION */}
-            <div className={`projects-section fullscreen-section ${themeClass}`}>
+            <div id="projects" className={`projects-section fullscreen-section nav-target ${themeClass}`}>
               <h2 className="section-title moon-section-title">Projects</h2>
               <div className="cards-grid">
                 {profileData.projects.map((proj, idx) => {
@@ -524,7 +598,7 @@ export default function App() {
             </div>
 
             {/* INTERNSHIP SECTION (FIRST PAGE BANNER) */}
-            <div className={`projects-section fullscreen-section ${themeClass}`}>
+            <div id="internships" className={`projects-section fullscreen-section nav-target ${themeClass}`}>
               <h2 className="section-title moon-section-title">Internships</h2>
               <div
                 onClick={() => goToPage("internship")}
@@ -548,7 +622,7 @@ export default function App() {
             </div>
 
             {/* CONTACT FORM */}
-            <div className={`contact-section fullscreen-section ${themeClass}`}>
+            <div id="contact" className={`contact-section fullscreen-section nav-target ${themeClass}`}>
               <h2 className="section-title moon-section-title" style={{ textAlign: "center" }}>Get in Touch</h2>
               {submitted ? (
                 <div className="success-alert">Thank you for reaching out! Your message has been delivered to my inbox.</div>
@@ -597,7 +671,7 @@ export default function App() {
 
         {/* ==================== PAGE 2: DEDICATED ABOUT PAGE ==================== */}
         {currentPage === "about" && (
-          <div className="fullscreen-section">
+          <div className="fullscreen-section page-offset">
             <button
               type="button"
               onClick={() => goToPage("home")}
@@ -662,7 +736,7 @@ export default function App() {
 
         {/* ==================== PAGE 3: DEDICATED INTERNSHIP PAGE ==================== */}
         {currentPage === "internship" && (
-          <div className="fullscreen-section">
+          <div className="fullscreen-section page-offset">
             <button
               type="button"
               onClick={() => goToPage("home")}
