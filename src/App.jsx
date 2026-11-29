@@ -109,6 +109,12 @@ const SKILLS = [
   { name: "Git & GitHub", blurb: "Version control, branching and collaborating on shared codebases." }
 ];
 
+const TYPE_PHRASES = [
+  "Let's build something great together.",
+  "Have a project in mind? Say hello.",
+  "Open for internships & collaborations."
+];
+
 const WAVE_LAYERS = [
   { cls: "wave-a", opacity: 0.85, width: 2.5 },
   { cls: "wave-b", opacity: 0.55, width: 2 },
@@ -116,7 +122,7 @@ const WAVE_LAYERS = [
 ];
 
 export default function App() {
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState(false); // light by default
   const [currentPage, setCurrentPage] = useState("home");
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -127,6 +133,9 @@ export default function App() {
   const [pendingSection, setPendingSection] = useState(null);
   const [activeSkill, setActiveSkill] = useState(0);
   const [skillsPaused, setSkillsPaused] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [typeIdx, setTypeIdx] = useState(0);
+  const [typeDeleting, setTypeDeleting] = useState(false);
 
   const heroSceneRef = useRef(null);
   const gridRef = useRef(null);
@@ -191,6 +200,35 @@ export default function App() {
       return () => clearTimeout(timer);
     }
   }, [currentPage, pendingSection]);
+
+  // Contact typewriter: types a line, pauses, deletes, then moves to the next one
+  useEffect(() => {
+    if (currentPage !== "home") return;
+
+    const full = TYPE_PHRASES[typeIdx];
+    const reduce =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      setTyped(full);
+      return;
+    }
+
+    let timer;
+    if (!typeDeleting && typed === full) {
+      timer = setTimeout(() => setTypeDeleting(true), 1800);
+    } else if (typeDeleting && typed === "") {
+      timer = setTimeout(() => {
+        setTypeDeleting(false);
+        setTypeIdx((i) => (i + 1) % TYPE_PHRASES.length);
+      }, 400);
+    } else {
+      timer = setTimeout(
+        () => setTyped(typeDeleting ? full.slice(0, typed.length - 1) : full.slice(0, typed.length + 1)),
+        typeDeleting ? 35 : 70
+      );
+    }
+    return () => clearTimeout(timer);
+  }, [currentPage, typed, typeDeleting, typeIdx]);
 
   // Skills slideshow: auto-advance every few seconds (pauses on hover)
   useEffect(() => {
@@ -716,42 +754,68 @@ export default function App() {
               </div>
             </div>
 
-            {/* CONTACT FORM */}
+            {/* CONTACT — split card with typewriter line */}
             <div id="contact" className={`contact-section fullscreen-section nav-target ${themeClass}`}>
-              <h2 className="section-title moon-section-title" style={{ textAlign: "center" }}>Get in Touch</h2>
-              {submitted ? (
-                <div className="success-alert">Thank you for reaching out! Your message has been delivered to my inbox.</div>
-              ) : (
-                <form onSubmit={handleSubmit} className="contact-form">
-                  <input
-                    type="text"
-                    placeholder="Your Name"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    required
-                    className={`form-input ${themeClass}`}
-                  />
-                  <input
-                    type="email"
-                    placeholder="Your Email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    required
-                    className={`form-input ${themeClass}`}
-                  />
-                  <textarea
-                    placeholder="Your Message"
-                    rows="4"
-                    value={formData.message}
-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    required
-                    className={`form-textarea ${themeClass}`}
-                  />
-                  <button type="submit" disabled={isSubmitting} className={`submit-btn moon-btn-accent ${themeClass}`}>
-                    {isSubmitting ? "Sending..." : "Send Message"}
-                  </button>
-                </form>
-              )}
+              <div className="contact-card">
+                <div className="contact-left">
+                  <span className="contact-eyebrow">Contact</span>
+                  <p className="contact-type" aria-label={TYPE_PHRASES[typeIdx]}>
+                    <span>{typed}</span>
+                    <span className="type-cursor" aria-hidden="true" />
+                  </p>
+                  <div className="contact-dots" aria-hidden="true">
+                    <span /><span /><span />
+                  </div>
+                </div>
+
+                <div className="contact-right">
+                  <div className="contact-head">
+                    <h2 className="contact-title">Get in Touch</h2>
+                    <span className="contact-year">{profileData.yearBadge}</span>
+                  </div>
+                  <p className="contact-sub">Send me a message</p>
+
+                  {submitted ? (
+                    <div className="success-alert">Thank you for reaching out! Your message has been delivered to my inbox.</div>
+                  ) : (
+                    <form onSubmit={handleSubmit} className="contact-form">
+                      <label className="contact-label" htmlFor="c-name">Name</label>
+                      <input
+                        id="c-name"
+                        type="text"
+                        placeholder="Your Name"
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        required
+                        className={`form-input ${themeClass}`}
+                      />
+                      <label className="contact-label" htmlFor="c-email">Email</label>
+                      <input
+                        id="c-email"
+                        type="email"
+                        placeholder="Your Email"
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        required
+                        className={`form-input ${themeClass}`}
+                      />
+                      <label className="contact-label" htmlFor="c-message">Message</label>
+                      <textarea
+                        id="c-message"
+                        placeholder="Your Message"
+                        rows="4"
+                        value={formData.message}
+                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                        required
+                        className={`form-textarea ${themeClass}`}
+                      />
+                      <button type="submit" disabled={isSubmitting} className={`submit-btn moon-btn-accent ${themeClass}`}>
+                        {isSubmitting ? "Sending..." : "Send Message"}
+                      </button>
+                    </form>
+                  )}
+                </div>
+              </div>
             </div>
 
             {/* FOOTER SOCIAL LINKS */}
