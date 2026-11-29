@@ -5,6 +5,17 @@
   padding: 0;
 }
 
+:root {
+  --moon-blush: #f7dce6;
+  --moon-blush-soft: #fdeef4;
+  --moon-periwinkle: #8f9be8;
+  --moon-plum: #6c3b6e;
+  --moon-deep-purple: #241438;
+  --moon-midnight: #0c0918;
+  --moon-ink-light: #241438;
+  --moon-ink-dark: #f4effa;
+}
+
 body {
   font-family: 'Open Sans', sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -21,11 +32,21 @@ body {
 
 .app-container.light {
   background-color: #e2e8f0;
+  background-image:
+    radial-gradient(#cbd5e1 1px, transparent 1px),
+    radial-gradient(#cbd5e1 1px, #e2e8f0 1px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
   color: #111827;
 }
 
 .app-container.dark {
-  background-color: #1a1a1a;
+  background-color: #121212;
+  background-image:
+    radial-gradient(#262626 1.5px, transparent 1.5px),
+    radial-gradient(#262626 1.5px, #121212 1.5px);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
   color: #f3f4f6;
 }
 
@@ -36,6 +57,7 @@ body {
   padding: 40px;
   border-radius: 28px;
   position: relative;
+  overflow: hidden;
   transition: background-color 0.3s ease;
 }
 
@@ -63,7 +85,7 @@ body {
   justify-content: center;
   cursor: pointer;
   transition: all 0.2s ease;
-  z-index: 10;
+  z-index: 20;
 }
 
 .theme-toggle-btn.light {
@@ -76,13 +98,142 @@ body {
   color: #fbbf24;
 }
 
-/* Hero Section */
+/* Scene 1: Moon Hero with Overlapping Portrait & Scroll Parallax */
+.moon-hero-scene {
+  position: relative;
+  min-height: 440px;
+  padding: 44px 20px 24px;
+  border-radius: 22px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  background: linear-gradient(160deg, var(--moon-blush-soft) 0%, var(--moon-blush) 58%, #e8c7da 100%);
+  color: var(--moon-plum);
+}
+
+.moon-hero-scene.dark {
+  background: linear-gradient(160deg, #3a2254 0%, var(--moon-deep-purple) 62%, #190e29 100%);
+  color: var(--moon-blush);
+}
+
+.moon-hero-bg-layer {
+  position: absolute;
+  inset: -24px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 24%, rgba(143, 155, 232, 0.3), transparent 42%),
+    radial-gradient(circle at 82% 28%, rgba(108, 59, 110, 0.18), transparent 45%);
+  will-change: transform;
+}
+
+.moon-hero-headline-wrap {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  will-change: transform, opacity;
+}
+
+.moon-hero-wordmark {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(2px, 0.7vw, 8px);
+  margin: 0;
+  font-size: clamp(2.8rem, 8.2vw, 6.2rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  color: var(--moon-plum);
+  text-shadow: 0 6px 24px rgba(108, 59, 110, 0.14);
+}
+
+.moon-hero-scene.dark .moon-hero-wordmark {
+  color: var(--moon-blush);
+  text-shadow: 0 8px 28px rgba(12, 9, 24, 0.55);
+}
+
+.moon-hero-letter {
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.moon-hero-letter:nth-child(even) {
+  color: var(--moon-periwinkle);
+}
+
+.moon-hero-name {
+  margin-top: 12px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--moon-deep-purple);
+}
+
+.moon-hero-scene.dark .moon-hero-name {
+  color: #d8dcfb;
+}
+
+.moon-hero-portrait-wrap {
+  position: relative;
+  z-index: 5;
+  margin-top: -28px;
+  width: clamp(150px, 24vw, 210px);
+  height: clamp(150px, 24vw, 210px);
+  border-radius: 28px;
+  overflow: hidden;
+  border: 4px solid var(--moon-periwinkle);
+  box-shadow: 0 18px 40px rgba(36, 20, 56, 0.24);
+  background: var(--moon-blush-soft);
+  will-change: transform;
+}
+
+.moon-hero-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
+}
+
+/* Scene 2: Dark Night-Sky Statement */
+.moon-statement-scene {
+  margin-top: 22px;
+  padding: 56px 24px;
+  border-radius: 22px;
+  background: radial-gradient(circle at center, var(--moon-deep-purple), var(--moon-midnight) 78%);
+  border: 1px solid rgba(143, 155, 232, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.moon-statement-text {
+  max-width: 640px;
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--moon-blush);
+  will-change: transform, opacity;
+}
+
+/* Hero / About Section */
 .hero-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 36px;
   align-items: start;
   margin-bottom: 40px;
+}
+
+.moon-content-start {
+  margin-top: 32px;
 }
 
 .avatar-frame {
@@ -759,23 +910,111 @@ body {
   background-color: #18181b;
 }
 
-/* Retro Pixel Grid Background */
-.app-container.light {
-  background-color: #e2e8f0;
-  background-image: 
-    radial-gradient(#cbd5e1 1px, transparent 1px),
-    radial-gradient(#cbd5e1 1px, #e2e8f0 1px);
-  background-size: 20px 20px;
-  background-position: 0 0, 10px 10px;
-  color: #111827;
+/* Moon Palette Overrides Across Sections */
+.moon-heading,
+.moon-section-title {
+  color: var(--moon-plum);
 }
 
-.app-container.dark {
-  background-color: #121212;
-  background-image: 
-    radial-gradient(#262626 1.5px, transparent 1.5px),
-    radial-gradient(#262626 1.5px, #121212 1.5px);
-  background-size: 24px 24px;
-  background-position: 0 0, 12px 12px;
-  color: #f3f4f6;
+.portfolio-card.dark .moon-heading,
+.portfolio-card.dark .moon-section-title {
+  color: #c8cff9;
+}
+
+.moon-skill-card {
+  background: linear-gradient(135deg, var(--moon-periwinkle), var(--moon-plum));
+  color: #ffffff;
+}
+
+.moon-dot.light {
+  background-color: var(--moon-plum);
+}
+
+.moon-dot.dark {
+  background-color: var(--moon-periwinkle);
+}
+
+.moon-card-surface.light {
+  background-color: var(--moon-blush-soft);
+  border-color: rgba(108, 59, 110, 0.18);
+}
+
+.moon-card-surface.dark {
+  background-color: #1b102c;
+  border-color: rgba(143, 155, 232, 0.25);
+}
+
+.moon-badge.light {
+  background-color: var(--moon-blush);
+  color: var(--moon-plum);
+  border: 1px solid rgba(108, 59, 110, 0.2);
+}
+
+.moon-badge.dark {
+  background-color: rgba(143, 155, 232, 0.16);
+  color: #dce0ff;
+  border: 1px solid rgba(143, 155, 232, 0.3);
+}
+
+.moon-banner.light {
+  background: linear-gradient(145deg, var(--moon-blush-soft), #f5e5f0);
+  border-color: rgba(108, 59, 110, 0.22);
+}
+
+.moon-banner.dark {
+  background: linear-gradient(145deg, #211234, var(--moon-midnight));
+  border-color: rgba(143, 155, 232, 0.28);
+}
+
+.moon-tag.light {
+  color: var(--moon-plum);
+}
+
+.moon-tag.dark {
+  color: var(--moon-periwinkle);
+}
+
+.moon-pill.light {
+  background-color: var(--moon-blush);
+  color: var(--moon-deep-purple);
+}
+
+.moon-pill.dark {
+  background-color: rgba(143, 155, 232, 0.18);
+  color: #e4e7ff;
+}
+
+.moon-cta.light {
+  color: var(--moon-plum);
+}
+
+.moon-cta.dark {
+  color: #b7c1fa;
+}
+
+.moon-btn-accent {
+  background: linear-gradient(135deg, var(--moon-periwinkle), var(--moon-plum));
+  color: #ffffff;
+}
+
+.moon-social.light {
+  background-color: var(--moon-blush-soft);
+  color: var(--moon-plum);
+  border: 1px solid rgba(108, 59, 110, 0.22);
+}
+
+.moon-social.dark {
+  background-color: #211234;
+  color: var(--moon-blush);
+  border: 1px solid rgba(143, 155, 232, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moon-hero-bg-layer,
+  .moon-hero-headline-wrap,
+  .moon-hero-portrait-wrap,
+  .moon-statement-text {
+    transform: none !important;
+    opacity: 1 !important;
+  }
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import "./App.css";
 
 // Inline SVG Icons
@@ -58,6 +58,18 @@ const IconArrowLeft = () => (
   </svg>
 );
 
+const PORTFOLIO_LETTERS = [
+  { char: "P", scale: 1.08, tilt: -8, yOffset: -5 },
+  { char: "O", scale: 0.94, tilt: 6, yOffset: 6 },
+  { char: "R", scale: 1.14, tilt: -5, yOffset: -7 },
+  { char: "T", scale: 0.98, tilt: 8, yOffset: 3 },
+  { char: "F", scale: 1.1, tilt: -6, yOffset: -5 },
+  { char: "O", scale: 0.92, tilt: 7, yOffset: 7 },
+  { char: "L", scale: 1.05, tilt: -5, yOffset: -3 },
+  { char: "I", scale: 0.96, tilt: 4, yOffset: 4 },
+  { char: "O", scale: 1.12, tilt: -8, yOffset: -4 }
+];
+
 export default function App() {
   const [darkMode, setDarkMode] = useState(false);
   const [currentPage, setCurrentPage] = useState("home");
@@ -65,7 +77,9 @@ export default function App() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [hoveredCard, setHoveredCard] = useState(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
+  const heroSceneRef = useRef(null);
   const themeClass = darkMode ? "dark" : "light";
 
   useEffect(() => {
@@ -73,6 +87,50 @@ export default function App() {
       setDarkMode(true);
     }
   }, []);
+
+  useEffect(() => {
+    if (currentPage !== "home") {
+      setScrollProgress(0);
+      return;
+    }
+
+    const prefersReducedMotion =
+      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReducedMotion) {
+      setScrollProgress(0);
+      return;
+    }
+
+    let rafId = null;
+
+    const updateScroll = () => {
+      rafId = null;
+      const el = heroSceneRef.current;
+      if (!el) return;
+
+      const rect = el.getBoundingClientRect();
+      const scrollableDistance = Math.max(rect.height * 0.75, 1);
+      const scrolled = Math.min(Math.max(-rect.top, 0), scrollableDistance);
+      setScrollProgress(scrolled / scrollableDistance);
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateScroll);
+      }
+    };
+
+    updateScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [currentPage]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -113,10 +171,11 @@ export default function App() {
 
   const profileData = {
     name: "Ankita Mallik",
+    statement: "Thoughtful code, curious systems, and quiet night-sky focus.",
     greeting: "Hello!",
     tagline: "Hope you enjoy my portfolio!",
     about:
-      "I am a Computer Science & Engineering student passionate about building intelligent, practical web and AI solutions. My journey spans full-stack web development, machine learning, and multi-agent AI systems. Currently, as a Software Engineering Intern, I work on production web deployment, debugging, custom WordPress migrations, and building scalable web applications for real-world clients. On the project front, I am actively engineering Zenith—an Agentic AI system designed to craft personalized master study plans for students—alongside ML projects like FelineHub and interactive AI game arenas.",
+      "I am a Computer Science & Engineering student passionate about building intelligent, practical web and AI solutions. My journey spans full-stack web development, machine learning, and multi-agent AI systems. Currently, as a Software Engineering Intern, I work on production web deployment, debugging, custom WordPress migrations, QA testing, and building scalable web applications for real-world clients. On the project front, I am actively engineering Zenith—an Agentic AI system designed to craft personalized master study plans for students—alongside ML projects like FelineHub and interactive AI game arenas.",
     education: [
       {
         institution: "IIIT Bhubaneswar",
@@ -132,7 +191,7 @@ export default function App() {
         title: "Software Engineering Intern",
         company: "Paid Internship",
         description:
-          "Handling production client websites, custom WordPress conversions, debugging runtime errors, and building cloud-deployed team applications."
+          "Handling production client websites, custom WordPress conversions, QA testing, debugging runtime errors, and building cloud-deployed team applications."
       },
       {
         period: "2025 – 2026",
@@ -148,7 +207,8 @@ export default function App() {
         role: "Software Engineering & QA Testing Intern",
         company: "Paid Internship",
         period: "2026 – Present",
-        description: "Engaged in full-stack web development, client site production deployments, core WordPress migrations, and rigorous quality assurance testing.",
+        description:
+          "Engaged in full-stack web development, client site production deployments, core WordPress migrations, and rigorous quality assurance testing.",
         keyTasks: [
           "Executed full site conversions and custom WordPress migrations with zero downtime.",
           "Conducted comprehensive QA testing, debugging, and quality checks to identify and resolve execution bugs.",
@@ -205,13 +265,21 @@ export default function App() {
     }
   };
 
+  // Scroll-driven transforms: headline fades & drifts up, background & portrait drift down more slowly
+  const headlineOpacity = Math.max(0, 1 - scrollProgress * 1.45);
+  const headlineDriftY = -scrollProgress * 96;
+  const bgParallaxY = scrollProgress * 58;
+  const portraitParallaxY = scrollProgress * 42;
+  const statementOpacity = Math.min(1, Math.max(0, (scrollProgress - 0.35) / 0.55));
+  const statementTranslateY = (1 - statementOpacity) * 24;
+
   return (
-    <div className={`app-container ${themeClass}`}>
-      <div className={`portfolio-card ${themeClass}`}>
+    <div className={`app-container moon-theme ${themeClass}`}>
+      <div className={`portfolio-card moon-card ${themeClass}`}>
         {/* Dark/Light Mode Toggle */}
         <button
           onClick={() => setDarkMode(!darkMode)}
-          className={`theme-toggle-btn ${themeClass}`}
+          className={`theme-toggle-btn moon-toggle ${themeClass}`}
           title="Toggle Theme"
         >
           {darkMode ? <IconSun /> : <IconMoon />}
@@ -220,9 +288,81 @@ export default function App() {
         {/* ==================== PAGE 1: HOME ==================== */}
         {currentPage === "home" && (
           <div>
-            {/* HERO SECTION */}
-            <div className="hero-grid">
-              <div className={`avatar-frame ${themeClass}`}>
+            {/* SCENE 1: MOON HERO WITH OVERLAPPING PORTRAIT & SCROLL PARALLAX */}
+            <section
+              ref={heroSceneRef}
+              className={`moon-hero-scene ${themeClass}`}
+              aria-label="Portfolio Hero"
+            >
+              {/* Slower-moving background layer for depth */}
+              <div
+                className="moon-hero-bg-layer"
+                style={{ transform: `translate3d(0, ${bgParallaxY}px, 0)` }}
+                aria-hidden="true"
+              />
+
+              {/* Giant chunky multi-size, multi-tilt headline (fades out & drifts up) */}
+              <div
+                className="moon-hero-headline-wrap"
+                style={{
+                  opacity: headlineOpacity,
+                  transform: `translate3d(0, ${headlineDriftY}px, 0)`
+                }}
+              >
+                <h1 className="moon-hero-wordmark" aria-label="Portfolio">
+                  {PORTFOLIO_LETTERS.map((item, idx) => (
+                    <span
+                      key={idx}
+                      className="moon-hero-letter"
+                      style={{
+                        transform: `translateY(${item.yOffset}px) rotate(${item.tilt}deg) scale(${item.scale})`
+                      }}
+                    >
+                      {item.char}
+                    </span>
+                  ))}
+                </h1>
+                <p className="moon-hero-name">{profileData.name}</p>
+              </div>
+
+              {/* Portrait overlapping the letters & drifting downward more slowly */}
+              <div
+                className="moon-hero-portrait-wrap"
+                style={{
+                  transform: `translate3d(0, ${portraitParallaxY}px, 0)`
+                }}
+              >
+                <img
+                  src="/hero_portrait.png"
+                  alt={`${profileData.name} portrait`}
+                  className="moon-hero-portrait"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = "/pixel_image.png";
+                  }}
+                />
+              </div>
+            </section>
+
+            {/* SCENE 2: DARK NIGHT-SKY STATEMENT SCENE */}
+            <section
+              className="moon-statement-scene"
+              aria-label="Statement"
+            >
+              <p
+                className="moon-statement-text"
+                style={{
+                  opacity: darkMode ? Math.max(0.92, statementOpacity) : Math.max(0.25, statementOpacity),
+                  transform: `translate3d(0, ${statementTranslateY}px, 0)`
+                }}
+              >
+                {profileData.statement}
+              </p>
+            </section>
+
+            {/* ABOUT & EDUCATION */}
+            <div className="hero-grid moon-content-start">
+              <div className={`avatar-frame moon-avatar-frame ${themeClass}`}>
                 <img
                   src="/pixel_image.png"
                   alt="Ankita Mallik Pixel Art"
@@ -236,7 +376,7 @@ export default function App() {
 
               <div>
                 <div className="hero-title-row">
-                  <h1 className="hero-title">{profileData.greeting}</h1>
+                  <h2 className="hero-title moon-heading">{profileData.greeting}</h2>
                   <span className="wave-emoji">👋</span>
                 </div>
 
@@ -245,7 +385,7 @@ export default function App() {
 
                 {/* Education */}
                 <div className="education-block">
-                  <h2 className="section-title">Education</h2>
+                  <h2 className="section-title moon-section-title">Education</h2>
                   {profileData.education.map((edu, idx) => (
                     <div key={idx} className="education-item">
                       <div className="education-header">
@@ -263,10 +403,10 @@ export default function App() {
             {/* SKILLS & EXPERIENCE */}
             <div className={`middle-grid ${themeClass}`}>
               <div>
-                <h2 className="section-title">Skills</h2>
+                <h2 className="section-title moon-section-title">Skills</h2>
                 <div className="skills-grid">
                   {profileData.skills.map((skill, index) => (
-                    <div key={index} className="skill-card">
+                    <div key={index} className="skill-card moon-skill-card">
                       {skill}
                     </div>
                   ))}
@@ -274,11 +414,11 @@ export default function App() {
               </div>
 
               <div>
-                <h2 className="section-title">Experience</h2>
+                <h2 className="section-title moon-section-title">Experience</h2>
                 <div className="experience-list">
                   {profileData.experiences.map((exp, idx) => (
                     <div key={idx} className="experience-item">
-                      <div className={`experience-dot ${themeClass}`} />
+                      <div className={`experience-dot moon-dot ${themeClass}`} />
                       <div className={`experience-period ${themeClass}`}>{exp.period}</div>
                       <div className="experience-title">
                         {exp.title} – <span>{exp.company}</span>
@@ -292,7 +432,7 @@ export default function App() {
 
             {/* PROJECTS SECTION */}
             <div className={`projects-section ${themeClass}`}>
-              <h2 className="section-title">Projects</h2>
+              <h2 className="section-title moon-section-title">Projects</h2>
               <div className="cards-grid">
                 {profileData.projects.map((proj, idx) => {
                   const isHovered = hoveredCard === proj.id;
@@ -306,7 +446,7 @@ export default function App() {
                     >
                       <div className={`flip-card-inner ${isHovered ? "flipped" : ""}`}>
                         {/* Front */}
-                        <div className={`card-front ${themeClass}`}>
+                        <div className={`card-front moon-card-surface ${themeClass}`}>
                           <div>
                             <h3 className="card-title">{proj.title}</h3>
                             <p className={`card-desc ${themeClass}`}>{proj.description}</p>
@@ -315,7 +455,7 @@ export default function App() {
                           <div>
                             <div className="badge-wrap">
                               {proj.tech.map((t, i) => (
-                                <span key={i} className={`tech-badge ${themeClass}`}>
+                                <span key={i} className={`tech-badge moon-badge ${themeClass}`}>
                                   {t}
                                 </span>
                               ))}
@@ -336,7 +476,7 @@ export default function App() {
                         </div>
 
                         {/* Back */}
-                        <div className={`card-back ${themeClass}`}>
+                        <div className={`card-back moon-card-surface ${themeClass}`}>
                           {proj.id === "titanic" ? (
                             <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "10px", textAlign: "center" }}>
                               <div style={{ fontSize: "2.5rem", marginBottom: "8px" }}>📊</div>
@@ -344,7 +484,7 @@ export default function App() {
                               <p style={{ fontSize: "0.8rem", color: "#9ca3af", marginBottom: "16px", lineHeight: "1.4" }}>
                                 Hosted on Streamlit Cloud (external frame protection active). Click below to launch the live app!
                               </p>
-                              <a href={proj.live} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="visit-site-btn">
+                              <a href={proj.live} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="visit-site-btn moon-btn-accent">
                                 Launch Streamlit App <IconExternalLink />
                               </a>
                             </div>
@@ -353,7 +493,7 @@ export default function App() {
                               <div className="iframe-container">
                                 <iframe src={proj.live} title={`${proj.title} Preview`} className="preview-iframe" />
                               </div>
-                              <a href={proj.live} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="visit-site-btn">
+                              <a href={proj.live} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="visit-site-btn moon-btn-accent">
                                 Open Live Site <IconExternalLink />
                               </a>
                             </div>
@@ -361,7 +501,7 @@ export default function App() {
                             <div style={{ padding: "20px" }}>
                               <h4 style={{ fontSize: "1.1rem", fontWeight: "700", marginBottom: "8px" }}>{proj.title}</h4>
                               <p style={{ fontSize: "0.85rem", color: "#9ca3af", marginBottom: "16px" }}>Live website deployment coming soon!</p>
-                              <a href={proj.github} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="submit-btn light" style={{ textDecoration: "none" }}>
+                              <a href={proj.github} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="submit-btn moon-btn-accent" style={{ textDecoration: "none" }}>
                                 View Source on GitHub <IconExternalLink />
                               </a>
                             </div>
@@ -376,18 +516,18 @@ export default function App() {
 
             {/* INTERNSHIP SECTION (FIRST PAGE BANNER) */}
             <div className={`projects-section ${themeClass}`}>
-              <h2 className="section-title">Internships</h2>
+              <h2 className="section-title moon-section-title">Internships</h2>
               <div
                 onClick={() => {
                   setCurrentPage("internship");
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className={`internship-banner ${themeClass}`}
+                className={`internship-banner moon-banner ${themeClass}`}
               >
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <span className={`internship-tag ${themeClass}`}>Professional Experience</span>
-                    <span className={`badge-count ${themeClass}`}>View Details & Certificates 🚀</span>
+                    <span className={`internship-tag moon-tag ${themeClass}`}>Professional Experience</span>
+                    <span className={`badge-count moon-pill ${themeClass}`}>View Details & Certificates 🚀</span>
                   </div>
                   <h3 className="internship-headline">Internships</h3>
                   <p className={`hero-about ${themeClass}`} style={{ marginTop: "8px" }}>
@@ -395,7 +535,7 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className={`internship-cta ${themeClass}`}>
+                <div className={`internship-cta moon-cta ${themeClass}`}>
                   View Internships Details Page →
                 </div>
               </div>
@@ -403,7 +543,7 @@ export default function App() {
 
             {/* CONTACT FORM */}
             <div className={`contact-section ${themeClass}`}>
-              <h2 className="section-title" style={{ textAlign: "center" }}>Get in Touch</h2>
+              <h2 className="section-title moon-section-title" style={{ textAlign: "center" }}>Get in Touch</h2>
               {submitted ? (
                 <div className="success-alert">Thank you for reaching out! Your message has been delivered to my inbox.</div>
               ) : (
@@ -432,7 +572,7 @@ export default function App() {
                     required
                     className={`form-textarea ${themeClass}`}
                   />
-                  <button type="submit" disabled={isSubmitting} className={`submit-btn ${themeClass}`}>
+                  <button type="submit" disabled={isSubmitting} className={`submit-btn moon-btn-accent ${themeClass}`}>
                     {isSubmitting ? "Sending..." : "Send Message"}
                   </button>
                 </form>
@@ -441,10 +581,10 @@ export default function App() {
 
             {/* FOOTER SOCIAL LINKS */}
             <div className={`social-row ${themeClass}`}>
-              <a href={profileData.contacts.email} title="Email" className={`social-circle ${themeClass}`}><IconMail /></a>
-              <a href={profileData.contacts.phone} title="Phone" className={`social-circle ${themeClass}`}><IconPhone /></a>
-              <a href={profileData.contacts.linkedin} target="_blank" rel="noreferrer" title="LinkedIn" className={`social-circle ${themeClass}`}><IconLinkedin /></a>
-              <a href={profileData.contacts.github} target="_blank" rel="noreferrer" title="GitHub" className={`social-circle ${themeClass}`}><IconGithub /></a>
+              <a href={profileData.contacts.email} title="Email" className={`social-circle moon-social ${themeClass}`}><IconMail /></a>
+              <a href={profileData.contacts.phone} title="Phone" className={`social-circle moon-social ${themeClass}`}><IconPhone /></a>
+              <a href={profileData.contacts.linkedin} target="_blank" rel="noreferrer" title="LinkedIn" className={`social-circle moon-social ${themeClass}`}><IconLinkedin /></a>
+              <a href={profileData.contacts.github} target="_blank" rel="noreferrer" title="GitHub" className={`social-circle moon-social ${themeClass}`}><IconGithub /></a>
             </div>
           </div>
         )}
@@ -462,8 +602,8 @@ export default function App() {
               <IconArrowLeft /> Back to Main Portfolio
             </button>
 
-            <div className={`internship-header-card ${themeClass}`}>
-              <h1 className="hero-title" style={{ fontSize: "2.2rem", margin: "0 0 8px 0" }}>Internships</h1>
+            <div className={`internship-header-card moon-card-surface ${themeClass}`}>
+              <h1 className="hero-title moon-heading" style={{ fontSize: "2.2rem", margin: "0 0 8px 0" }}>Internships</h1>
               <p className={`hero-about ${themeClass}`} style={{ lineHeight: "1.7", fontSize: "1rem", margin: 0 }}>
                 Here is the complete record of the internships I have completed, detailing my roles, responsibilities, technical work, and certificates.
               </p>
@@ -471,18 +611,18 @@ export default function App() {
 
             <div style={{ display: "flex", flexDirection: "column", gap: "24px", marginBottom: "40px" }}>
               {profileData.internshipsList.map((item) => (
-                <div 
-                  key={item.id} 
-                  className={`internship-header-card ${themeClass}`}
+                <div
+                  key={item.id}
+                  className={`internship-header-card moon-card-surface ${themeClass}`}
                   style={{ margin: 0, display: "flex", flexDirection: "column", gap: "16px" }}
                 >
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "12px" }}>
                     <div>
-                      <span className={`internship-tag ${themeClass}`}>{item.period}</span>
+                      <span className={`internship-tag moon-tag ${themeClass}`}>{item.period}</span>
                       <h2 style={{ fontSize: "1.4rem", fontWeight: "800", marginTop: "4px" }}>{item.role}</h2>
                     </div>
                     {item.certificateUrl ? (
-                      <a href={item.certificateUrl} target="_blank" rel="noreferrer" className="submit-btn light" style={{ textDecoration: "none", fontSize: "0.85rem", padding: "10px 16px" }}>
+                      <a href={item.certificateUrl} target="_blank" rel="noreferrer" className="submit-btn moon-btn-accent" style={{ textDecoration: "none", fontSize: "0.85rem", padding: "10px 16px" }}>
                         View Certificate <IconExternalLink />
                       </a>
                     ) : (
@@ -514,7 +654,7 @@ export default function App() {
                   setCurrentPage("home");
                   window.scrollTo({ top: 0, behavior: "smooth" });
                 }}
-                className={`submit-btn ${themeClass}`}
+                className={`submit-btn moon-btn-accent ${themeClass}`}
                 style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "8px" }}
               >
                 <IconArrowLeft /> Return to Main Portfolio
