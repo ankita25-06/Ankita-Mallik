@@ -16,12 +16,13 @@
   --moon-ink-dark: #f4effa;
 }
 
+/* "clip" (not "hidden") so position: sticky keeps working */
 html,
 body,
 #root {
   width: 100%;
   min-height: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -108,48 +109,54 @@ body {
   border: 1px solid rgba(143, 155, 232, 0.3);
 }
 
-/* Scene 1: Full-Screen Reference-Style Hero */
-.moon-hero-scene.fullscreen-hero {
+/* ===== Pinned scroll scene: hero → dark statement ===== */
+.moon-scroll-track {
   position: relative;
   width: 100%;
-  min-height: 100vh;
-  padding: clamp(56px, 8vh, 96px) clamp(16px, 4vw, 56px) 32px;
-  border-radius: 0;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(160deg, var(--moon-blush-soft) 0%, var(--moon-blush) 58%, #e8c7da 100%);
-  color: var(--moon-plum);
+  height: 260vh; /* longer = slower animation */
 }
 
-.moon-hero-scene.fullscreen-hero.dark {
-  background: linear-gradient(160deg, #3a2254 0%, var(--moon-deep-purple) 62%, #190e29 100%);
-  color: var(--moon-blush);
+.moon-sticky-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(170deg, #420D4B 0%, #210635 78%);
+}
+
+.moon-scene-one,
+.moon-scene-two {
+  position: absolute;
+  inset: 0;
 }
 
 .moon-hero-bg-layer {
   position: absolute;
-  inset: -48px;
+  left: 0;
+  right: 0;
+  top: -20vh;
+  height: calc(100% + 20vh);
   pointer-events: none;
   background:
-    radial-gradient(circle at 18% 24%, rgba(143, 155, 232, 0.32), transparent 42%),
-    radial-gradient(circle at 82% 30%, rgba(108, 59, 110, 0.18), transparent 45%);
+    radial-gradient(circle at 50% 80%, rgba(123, 51, 126, 0.7), transparent 45%),
+    radial-gradient(circle at 14% 24%, rgba(102, 103, 171, 0.3), transparent 40%),
+    radial-gradient(circle at 86% 28%, rgba(123, 51, 126, 0.25), transparent 42%);
   will-change: transform;
 }
 
 .moon-hero-headline-wrap {
-  position: relative;
+  position: absolute;
+  top: 10vh;
+  left: 0;
+  right: 0;
   z-index: 2;
-  width: 100%;
-  max-width: 1480px;
+  padding: 0 clamp(16px, 4vw, 56px);
   text-align: center;
   will-change: transform, opacity;
 }
 
 .moon-hero-wordmark-row {
-  position: relative;
   display: inline-flex;
   align-items: flex-start;
   justify-content: center;
@@ -163,27 +170,17 @@ body {
   align-items: center;
   gap: clamp(2px, 0.6vw, 10px);
   margin: 0;
-  font-size: clamp(2.4rem, 11.2vw, 10.5rem);
-  font-weight: 900;
+  font-family: "Bagel Fat One", "Arial Black", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 12vw, 10.5rem);
   line-height: 0.92;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
-  color: var(--moon-plum);
-  text-shadow: 0 8px 28px rgba(108, 59, 110, 0.14);
-}
-
-.moon-hero-scene.dark .moon-hero-wordmark {
-  color: var(--moon-blush);
-  text-shadow: 0 10px 34px rgba(12, 9, 24, 0.6);
+  letter-spacing: -0.02em;
+  color: #F5D5E0;
+  text-shadow: 0 10px 34px rgba(12, 9, 24, 0.5);
 }
 
 .moon-hero-letter {
   display: inline-block;
-  transition: transform 0.2s ease;
-}
-
-.moon-hero-letter:nth-child(even) {
-  color: var(--moon-periwinkle);
 }
 
 .moon-hero-year {
@@ -191,8 +188,7 @@ body {
   margin-top: clamp(2px, 0.8vw, 10px);
   font-size: clamp(0.95rem, 2.2vw, 2.1rem);
   font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--moon-periwinkle);
+  color: #6667AB;
   flex-shrink: 0;
 }
 
@@ -211,50 +207,44 @@ body {
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--moon-deep-purple);
+  color: #F5D5E0;
+  opacity: 0.9;
 }
 
-.moon-hero-scene.dark .moon-hero-name {
-  color: #d8dcfb;
-}
-
-/* Portrait overlapping the wordmark & drifting downward more slowly */
+/* Cutout portrait in FRONT of the letters */
 .moon-hero-portrait-wrap {
-  position: relative;
-  z-index: 6;
-  margin-top: clamp(-36px, -4.5vw, -64px);
-  width: clamp(190px, 26vw, 310px);
-  aspect-ratio: 1 / 1.08;
-  border-radius: 34px;
-  overflow: hidden;
-  border: 4px solid var(--moon-periwinkle);
-  box-shadow: 0 24px 54px rgba(36, 20, 56, 0.28);
-  background: var(--moon-blush-soft);
-  will-change: transform;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 84vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  z-index: 4;
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
 .moon-hero-portrait {
-  width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: top center;
-  display: block;
+  width: auto;
+  max-width: 92vw;
+  object-fit: contain;
+  object-position: bottom center;
+  filter: drop-shadow(0 18px 40px rgba(12, 9, 24, 0.5));
 }
 
-/* Scene 2: Full-Width Dark Night-Sky Statement */
-.moon-statement-scene.fullscreen-statement {
-  width: 100%;
-  min-height: 46vh;
-  margin-top: 0;
-  padding: clamp(64px, 12vh, 130px) clamp(24px, 6vw, 96px);
-  border-radius: 0;
-  background: radial-gradient(circle at center, var(--moon-deep-purple), var(--moon-midnight) 78%);
-  border-top: 1px solid rgba(143, 155, 232, 0.22);
-  border-bottom: 1px solid rgba(143, 155, 232, 0.22);
+/* Scene 2: dark statement fades in over the same pinned screen */
+.moon-scene-two {
+  z-index: 5;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
+  padding: 0 clamp(24px, 6vw, 96px);
+  background: radial-gradient(circle at center, #420D4B, #210635 78%);
+  pointer-events: none;
 }
 
 .moon-statement-text {
@@ -264,7 +254,7 @@ body {
   font-weight: 800;
   line-height: 1.28;
   letter-spacing: -0.02em;
-  color: var(--moon-blush);
+  color: #F5D5E0;
   will-change: transform, opacity;
 }
 
@@ -1045,20 +1035,20 @@ body {
 }
 
 @media (max-width: 640px) {
-  .moon-hero-wordmark {
-    flex-wrap: wrap;
-    font-size: clamp(2.3rem, 13vw, 3.6rem);
-  }
-
-  .moon-hero-subrow {
-    padding-left: 8px;
-  }
+  .moon-hero-wordmark { font-size: 12vw; }
+  .moon-hero-subrow { padding-left: 8px; }
+  .moon-hero-portrait-wrap { height: 72vh; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .moon-scroll-track { height: auto; }
+  .moon-sticky-stage { position: relative; height: auto; overflow: visible; }
+  .moon-scene-one { position: relative; height: 100vh; }
+  .moon-scene-two { position: relative; min-height: 50vh; }
   .moon-hero-bg-layer,
   .moon-hero-headline-wrap,
   .moon-hero-portrait-wrap,
+  .moon-scene-two,
   .moon-statement-text {
     transform: none !important;
     opacity: 1 !important;

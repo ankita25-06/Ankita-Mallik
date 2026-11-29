@@ -58,20 +58,22 @@ const IconArrowLeft = () => (
   </svg>
 );
 
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
 const PORTFOLIO_LETTERS = [
-  { char: "P", scale: 1.12, tilt: -9, yOffset: -6 },
-  { char: "O", scale: 0.94, tilt: 7, yOffset: 8 },
-  { char: "R", scale: 1.16, tilt: -6, yOffset: -8 },
-  { char: "T", scale: 0.98, tilt: 9, yOffset: 4 },
-  { char: "F", scale: 1.08, tilt: -7, yOffset: -5 },
-  { char: "O", scale: 0.92, tilt: 8, yOffset: 9 },
-  { char: "L", scale: 1.06, tilt: -5, yOffset: -3 },
-  { char: "I", scale: 0.96, tilt: 5, yOffset: 5 },
-  { char: "O", scale: 1.14, tilt: -9, yOffset: -5 }
+  { char: "P", scale: 1.15, tilt: -9, yOffset: -6 },
+  { char: "o", scale: 1.0,  tilt: 7,  yOffset: 8 },
+  { char: "r", scale: 1.1,  tilt: -6, yOffset: -8 },
+  { char: "t", scale: 1.2,  tilt: 9,  yOffset: 4 },
+  { char: "f", scale: 1.2,  tilt: -7, yOffset: -5 },
+  { char: "o", scale: 0.95, tilt: 8,  yOffset: 9 },
+  { char: "l", scale: 1.15, tilt: -5, yOffset: -3 },
+  { char: "i", scale: 1.05, tilt: 5,  yOffset: 5 },
+  { char: "o", scale: 1.1,  tilt: -9, yOffset: -5 }
 ];
 
 export default function App() {
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(true);
   const [currentPage, setCurrentPage] = useState("home");
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -81,12 +83,6 @@ export default function App() {
 
   const heroSceneRef = useRef(null);
   const themeClass = darkMode ? "dark" : "light";
-
-  useEffect(() => {
-    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      setDarkMode(true);
-    }
-  }, []);
 
   useEffect(() => {
     if (currentPage !== "home") {
@@ -110,9 +106,9 @@ export default function App() {
       if (!el) return;
 
       const rect = el.getBoundingClientRect();
-      const scrollableDistance = Math.max(rect.height * 0.75, 1);
-      const scrolled = Math.min(Math.max(-rect.top, 0), scrollableDistance);
-      setScrollProgress(scrolled / scrollableDistance);
+      const total = Math.max(rect.height - window.innerHeight, 1);
+      const scrolled = Math.min(Math.max(-rect.top, 0), total);
+      setScrollProgress(scrolled / total);
     };
 
     const onScroll = () => {
@@ -266,13 +262,16 @@ export default function App() {
     }
   };
 
-  // Headline fades & drifts up; background & portrait drift down more slowly
-  const headlineOpacity = Math.max(0, 1 - scrollProgress * 1.45);
-  const headlineDriftY = -scrollProgress * 104;
-  const bgParallaxY = scrollProgress * 64;
-  const portraitParallaxY = scrollProgress * 46;
-  const statementOpacity = Math.min(1, Math.max(0, (scrollProgress - 0.32) / 0.55));
-  const statementTranslateY = (1 - statementOpacity) * 26;
+  // Scroll-driven values (p goes 0 → 1 across the pinned scene)
+  const p = scrollProgress;
+  const headlineOpacity = clamp01(1 - p * 2.4);          // headline fades out
+  const headlineY = -p * 18;                              // ...drifting up (vh)
+  const portraitY = p * 34;                               // portrait slides down (vh)
+  const portraitOpacity = clamp01(1 - (p - 0.2) * 2.2);
+  const bgY = p * 14;                                     // background layer, slower (vh)
+  const sceneTwoOpacity = clamp01((p - 0.3) / 0.3);       // dark scene fades in
+  const statementOpacity = clamp01((p - 0.55) / 0.25);    // then the sentence
+  const statementY = (1 - statementOpacity) * 28;         // px
 
   return (
     <div className={`app-container moon-theme fullscreen-shell ${themeClass}`}>
@@ -289,82 +288,66 @@ export default function App() {
         {/* ==================== PAGE 1: HOME ==================== */}
         {currentPage === "home" && (
           <div>
-            {/* SCENE 1: FULL-SCREEN REFERENCE-STYLE HERO WITH OVERLAPPING PORTRAIT */}
-            <section
-              ref={heroSceneRef}
-              className={`moon-hero-scene fullscreen-hero ${themeClass}`}
-              aria-label="Portfolio Hero"
-            >
-              {/* Slower-moving background layer for depth */}
-              <div
-                className="moon-hero-bg-layer"
-                style={{ transform: `translate3d(0, ${bgParallaxY}px, 0)` }}
-                aria-hidden="true"
-              />
+            {/* PINNED SCROLL SCENE: hero → dark statement */}
+            <section ref={heroSceneRef} className="moon-scroll-track" aria-label="Portfolio Hero">
+              <div className="moon-sticky-stage">
+                <div className="moon-scene-one">
+                  <div
+                    className="moon-hero-bg-layer"
+                    style={{ transform: `translate3d(0, ${bgY}vh, 0)` }}
+                    aria-hidden="true"
+                  />
 
-              {/* Chunky tilted wordmark + year stamp + left-aligned name */}
-              <div
-                className="moon-hero-headline-wrap"
-                style={{
-                  opacity: headlineOpacity,
-                  transform: `translate3d(0, ${headlineDriftY}px, 0)`
-                }}
-              >
-                <div className="moon-hero-wordmark-row">
-                  <h1 className="moon-hero-wordmark" aria-label="Portfolio">
-                    {PORTFOLIO_LETTERS.map((item, idx) => (
-                      <span
-                        key={idx}
-                        className="moon-hero-letter"
-                        style={{
-                          transform: `translateY(${item.yOffset}px) rotate(${item.tilt}deg) scale(${item.scale})`
-                        }}
-                      >
-                        {item.char}
-                      </span>
-                    ))}
-                  </h1>
-                  <span className="moon-hero-year">{profileData.yearBadge}</span>
+                  <div
+                    className="moon-hero-headline-wrap"
+                    style={{ opacity: headlineOpacity, transform: `translate3d(0, ${headlineY}vh, 0)` }}
+                  >
+                    <div className="moon-hero-wordmark-row">
+                      <h1 className="moon-hero-wordmark" aria-label="Portfolio">
+                        {PORTFOLIO_LETTERS.map((item, idx) => (
+                          <span
+                            key={idx}
+                            className="moon-hero-letter"
+                            style={{
+                              transform: `translateY(${item.yOffset}px) rotate(${item.tilt}deg) scale(${item.scale})`
+                            }}
+                          >
+                            {item.char}
+                          </span>
+                        ))}
+                      </h1>
+                      <span className="moon-hero-year">{profileData.yearBadge}</span>
+                    </div>
+                    <div className="moon-hero-subrow">
+                      <p className="moon-hero-name">{profileData.name}</p>
+                    </div>
+                  </div>
+
+                  <div
+                    className="moon-hero-portrait-wrap"
+                    style={{ opacity: portraitOpacity, transform: `translate3d(0, ${portraitY}vh, 0)` }}
+                  >
+                    <img
+                      src="/hero_portrait.png"
+                      alt={`${profileData.name} portrait`}
+                      className="moon-hero-portrait"
+                      onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = "/pixel_image.png";
+                      }}
+                    />
+                  </div>
                 </div>
 
-                <div className="moon-hero-subrow">
-                  <p className="moon-hero-name">{profileData.name}</p>
+                <div className="moon-scene-two" style={{ opacity: sceneTwoOpacity }}>
+                  <p
+                    className="moon-statement-text"
+                    style={{ opacity: statementOpacity, transform: `translate3d(0, ${statementY}px, 0)` }}
+                  >
+                    {profileData.statement}
+                  </p>
                 </div>
               </div>
-
-              {/* Portrait overlapping the wordmark & drifting downward more slowly */}
-              <div
-                className="moon-hero-portrait-wrap"
-                style={{
-                  transform: `translate3d(0, ${portraitParallaxY}px, 0)`
-                }}
-              >
-                <img
-                  src="/hero_portrait.png"
-                  alt={`${profileData.name} portrait`}
-                  className="moon-hero-portrait"
-                  onError={(e) => {
-                    e.target.onerror = null;
-                    e.target.src = "/pixel_image.png";
-                  }}
-                />
-              </div>
-            </section>
-
-            {/* SCENE 2: DARK NIGHT-SKY STATEMENT SCENE */}
-            <section
-              className="moon-statement-scene fullscreen-statement"
-              aria-label="Statement"
-            >
-              <p
-                className="moon-statement-text"
-                style={{
-                  opacity: darkMode ? Math.max(0.92, statementOpacity) : Math.max(0.28, statementOpacity),
-                  transform: `translate3d(0, ${statementTranslateY}px, 0)`
-                }}
-              >
-                {profileData.statement}
-              </p>
             </section>
 
             {/* ABOUT & EDUCATION */}
