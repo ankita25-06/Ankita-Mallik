@@ -1533,15 +1533,14 @@ body {
   display: flex;
   gap: 28px;
   overflow-x: auto;
-  padding: 16px 6px 28px;
+  padding: 28px 10px 36px;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: #8f9be8 transparent;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-.projects-row::-webkit-scrollbar { height: 8px; }
-.projects-row::-webkit-scrollbar-thumb { background: #8f9be8; border-radius: 999px; }
-.projects-row::-webkit-scrollbar-track { background: transparent; }
+.projects-row::-webkit-scrollbar { display: none; }
 
 .projects-row .flip-card-perspective {
   flex: 0 0 300px;
@@ -1562,18 +1561,23 @@ body {
   box-shadow: 0 14px 34px rgba(36, 20, 56, 0.4), inset 0 0 0 6px rgba(27, 16, 44, 0.9), inset 0 0 0 7px rgba(143, 155, 232, 0.25);
 }
 
-/* Front: face-down card with a gem */
+/* Front */
 .projects-row .card-front { justify-content: space-between; }
 
-.card-gem {
+.card-num {
   width: 46px;
   height: 46px;
   margin: 4px auto 14px;
-  transform: rotate(45deg);
-  border-radius: 8px;
-  background: linear-gradient(135deg, #ffb36b, #ff4d6d);
-  border: 3px solid #c4a6ff;
-  box-shadow: 0 0 22px rgba(255, 77, 109, 0.55);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Bagel Fat One", "Arial Black", system-ui, sans-serif;
+  font-size: 1.05rem;
+  color: #f5d5e0;
+  background: linear-gradient(135deg, #8f9be8, #6c3b6e);
+  border: 2px solid rgba(196, 166, 255, 0.6);
+  box-shadow: 0 0 18px rgba(143, 155, 232, 0.4);
 }
 
 .card-front-body { text-align: center; }
@@ -1621,6 +1625,7 @@ body {
 }
 
 .projects-row .preview-iframe {
+  overflow: hidden;
   width: 1200px;
   height: 1290px;
   transform: scale(0.21);

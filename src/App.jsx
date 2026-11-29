@@ -659,7 +659,7 @@ export default function App() {
               </div>
 
               <div ref={projectsRowRef} className="projects-row">
-                {profileData.projects.map((proj) => {
+                {profileData.projects.map((proj, idx) => {
                   const isFlipped = hoveredCard === proj.id || pinnedCard === proj.id;
 
                   return (
@@ -673,7 +673,7 @@ export default function App() {
                       <div className={`flip-card-inner ${isFlipped ? "flipped" : ""}`}>
                         {/* Front */}
                         <div className="card-front">
-                          <div className="card-gem" aria-hidden="true" />
+                          <div className="card-num" aria-hidden="true">{String(idx + 1).padStart(2, "0")}</div>
                           <div className="card-front-body">
                             <h3 className="card-title">{proj.title}</h3>
                             <p className="card-desc">{proj.description}</p>
@@ -696,7 +696,7 @@ export default function App() {
                                 </a>
                               )}
                             </div>
-                            <span className="hover-hint">Hover or tap to flip 🔄</span>
+                            <span className="hover-hint">Hover or tap to flip</span>
                           </div>
                         </div>
 
@@ -706,7 +706,7 @@ export default function App() {
                             <div className="card-back-live">
                               <h4 className="card-back-title">{proj.title}</h4>
                               <div className="iframe-container">
-                                <iframe src={proj.live} title={`${proj.title} Preview`} className="preview-iframe" loading="lazy" />
+                                <iframe src={proj.live} title={`${proj.title} Preview`} className="preview-iframe" scrolling="no" loading="lazy" />
                               </div>
                               <a href={proj.live} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="visit-site-btn moon-btn-accent">
                                 Open Live Site <IconExternalLink />
