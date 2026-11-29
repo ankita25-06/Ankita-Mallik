@@ -128,6 +128,7 @@ export default function App() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [hoveredCard, setHoveredCard] = useState(null);
+  const [pinnedCard, setPinnedCard] = useState(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pendingSection, setPendingSection] = useState(null);
@@ -139,8 +140,14 @@ export default function App() {
 
   const heroSceneRef = useRef(null);
   const gridRef = useRef(null);
+  const projectsRowRef = useRef(null);
   const cellRef = useRef(null);
   const themeClass = darkMode ? "dark" : "light";
+
+  const scrollProjects = (dir) => {
+    const row = projectsRowRef.current;
+    if (row) row.scrollBy({ left: dir * 320, behavior: "smooth" });
+  };
 
   const goToPage = (page) => {
     setCurrentPage(page);
@@ -396,15 +403,6 @@ export default function App() {
         live: "https://felinehub.vercel.app/"
       },
       {
-        id: "titanic",
-        title: "Titanic Survival Prediction Model",
-        description:
-          "An interactive web app predicting passenger survival on the Titanic using machine learning classification models trained on historical data.",
-        tech: ["Python", "Pandas", "Scikit-Learn", "Streamlit"],
-        github: "https://github.com/ankita25-06/titanic_survival-app",
-        live: "https://titanicsurvival-app-t4fw5fxs7d8kcp3ez9jek2.streamlit.app/"
-      },
-      {
         id: "ptcg",
         title: "AI Arena Battle Field",
         description:
@@ -646,79 +644,82 @@ export default function App() {
               </div>
             </div>
 
-            {/* PROJECTS SECTION */}
+            {/* PROJECTS SECTION — horizontal card row */}
             <div id="projects" className={`projects-section fullscreen-section nav-target ${themeClass}`}>
-              <h2 className="section-title moon-section-title">Projects</h2>
-              <div className="cards-grid">
-                {profileData.projects.map((proj, idx) => {
-                  const isHovered = hoveredCard === proj.id;
+              <div className="projects-head">
+                <h2 className="section-title moon-section-title" style={{ marginBottom: 0 }}>Projects</h2>
+                <div className="projects-nav">
+                  <button type="button" className="projects-nav-btn" onClick={() => scrollProjects(-1)} aria-label="Previous projects">
+                    <IconArrowLeft />
+                  </button>
+                  <button type="button" className="projects-nav-btn" onClick={() => scrollProjects(1)} aria-label="Next projects">
+                    <span style={{ display: "inline-flex", transform: "rotate(180deg)" }}><IconArrowLeft /></span>
+                  </button>
+                </div>
+              </div>
+
+              <div ref={projectsRowRef} className="projects-row">
+                {profileData.projects.map((proj) => {
+                  const isFlipped = hoveredCard === proj.id || pinnedCard === proj.id;
 
                   return (
                     <div
-                      key={idx}
+                      key={proj.id}
                       onMouseEnter={() => setHoveredCard(proj.id)}
                       onMouseLeave={() => setHoveredCard(null)}
+                      onClick={() => setPinnedCard(pinnedCard === proj.id ? null : proj.id)}
                       className="flip-card-perspective"
                     >
-                      <div className={`flip-card-inner ${isHovered ? "flipped" : ""}`}>
+                      <div className={`flip-card-inner ${isFlipped ? "flipped" : ""}`}>
                         {/* Front */}
-                        <div className={`card-front moon-card-surface ${themeClass}`}>
-                          <div>
+                        <div className="card-front">
+                          <div className="card-gem" aria-hidden="true" />
+                          <div className="card-front-body">
                             <h3 className="card-title">{proj.title}</h3>
-                            <p className={`card-desc ${themeClass}`}>{proj.description}</p>
+                            <p className="card-desc">{proj.description}</p>
                           </div>
 
                           <div>
                             <div className="badge-wrap">
                               {proj.tech.map((t, i) => (
-                                <span key={i} className={`tech-badge moon-badge ${themeClass}`}>
-                                  {t}
-                                </span>
+                                <span key={i} className="tech-badge">{t}</span>
                               ))}
                             </div>
 
                             <div className="card-actions">
-                              <a href={proj.github} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className={`link-btn ${themeClass}`}>
+                              <a href={proj.github} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="link-btn">
                                 GitHub <IconExternalLink />
                               </a>
                               {proj.live && (
-                                <a href={proj.live} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className={`link-btn demo-${themeClass}`}>
+                                <a href={proj.live} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="link-btn demo-light">
                                   Live Demo <IconExternalLink />
                                 </a>
                               )}
-                              <span className={`hover-hint ${themeClass}`}>Hover to preview 🔄</span>
                             </div>
+                            <span className="hover-hint">Hover or tap to flip 🔄</span>
                           </div>
                         </div>
 
-                        {/* Back */}
-                        <div className={`card-back moon-card-surface ${themeClass}`}>
-                          {proj.id === "titanic" ? (
-                            <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100%", padding: "10px", textAlign: "center" }}>
-                              <div style={{ fontSize: "2.5rem", marginBottom: "8px" }}>📊</div>
-                              <h4 style={{ fontSize: "1.1rem", fontWeight: "700", marginBottom: "6px" }}>{proj.title}</h4>
-                              <p style={{ fontSize: "0.8rem", color: "#9ca3af", marginBottom: "16px", lineHeight: "1.4" }}>
-                                Hosted on Streamlit Cloud (external frame protection active). Click below to launch the live app!
-                              </p>
-                              <a href={proj.live} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="visit-site-btn moon-btn-accent">
-                                Launch Streamlit App <IconExternalLink />
-                              </a>
-                            </div>
-                          ) : proj.live ? (
-                            <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", alignItems: "center" }}>
+                        {/* Back: live website, or "working project" */}
+                        <div className="card-back">
+                          {proj.live ? (
+                            <div className="card-back-live">
+                              <h4 className="card-back-title">{proj.title}</h4>
                               <div className="iframe-container">
-                                <iframe src={proj.live} title={`${proj.title} Preview`} className="preview-iframe" />
+                                <iframe src={proj.live} title={`${proj.title} Preview`} className="preview-iframe" loading="lazy" />
                               </div>
                               <a href={proj.live} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="visit-site-btn moon-btn-accent">
                                 Open Live Site <IconExternalLink />
                               </a>
                             </div>
                           ) : (
-                            <div style={{ padding: "20px" }}>
-                              <h4 style={{ fontSize: "1.1rem", fontWeight: "700", marginBottom: "8px" }}>{proj.title}</h4>
-                              <p style={{ fontSize: "0.85rem", color: "#9ca3af", marginBottom: "16px" }}>Live website deployment coming soon!</p>
-                              <a href={proj.github} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="submit-btn moon-btn-accent" style={{ textDecoration: "none" }}>
-                                View Source on GitHub <IconExternalLink />
+                            <div className="card-back-wip">
+                              <div className="wip-icon">🛠️</div>
+                              <h4 className="card-back-title">{proj.title}</h4>
+                              <span className="wip-badge">Working Project</span>
+                              <p className="wip-text">This one is still being built. The live site will be up soon!</p>
+                              <a href={proj.github} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="visit-site-btn moon-btn-accent">
+                                View Source <IconExternalLink />
                               </a>
                             </div>
                           )}

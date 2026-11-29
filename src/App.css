@@ -1500,3 +1500,144 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .type-cursor { animation: none; }
 }
+
+/* ===== Projects: horizontal flip-card row ===== */
+/* Paste at the END of App.css (after the contact-card block) */
+
+.projects-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.projects-nav { display: flex; gap: 10px; }
+
+.projects-nav-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(143, 155, 232, 0.45);
+  background: linear-gradient(135deg, #8f9be8, #6c3b6e);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.projects-nav-btn:hover { transform: scale(1.08); }
+
+/* Horizontal scroll row */
+.projects-row {
+  display: flex;
+  gap: 28px;
+  overflow-x: auto;
+  padding: 16px 6px 28px;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #8f9be8 transparent;
+}
+.projects-row::-webkit-scrollbar { height: 8px; }
+.projects-row::-webkit-scrollbar-thumb { background: #8f9be8; border-radius: 999px; }
+.projects-row::-webkit-scrollbar-track { background: transparent; }
+
+.projects-row .flip-card-perspective {
+  flex: 0 0 300px;
+  height: 440px;
+  scroll-snap-align: center;
+}
+
+/* Shared card face look (dark purple in both themes) */
+.projects-row .card-front,
+.projects-row .card-back {
+  border-radius: 22px;
+  padding: 26px 24px;
+  color: #f4effa;
+  background:
+    repeating-linear-gradient(60deg, rgba(143, 155, 232, 0.06) 0 2px, transparent 2px 14px),
+    linear-gradient(160deg, #2b1d6e 0%, #1b102c 100%);
+  border: 2px solid rgba(143, 155, 232, 0.55);
+  box-shadow: 0 14px 34px rgba(36, 20, 56, 0.4), inset 0 0 0 6px rgba(27, 16, 44, 0.9), inset 0 0 0 7px rgba(143, 155, 232, 0.25);
+}
+
+/* Front: face-down card with a gem */
+.projects-row .card-front { justify-content: space-between; }
+
+.card-gem {
+  width: 46px;
+  height: 46px;
+  margin: 4px auto 14px;
+  transform: rotate(45deg);
+  border-radius: 8px;
+  background: linear-gradient(135deg, #ffb36b, #ff4d6d);
+  border: 3px solid #c4a6ff;
+  box-shadow: 0 0 22px rgba(255, 77, 109, 0.55);
+}
+
+.card-front-body { text-align: center; }
+.projects-row .card-title { color: #ffffff; font-size: 1.25rem; }
+.projects-row .card-desc { color: #d9d4f0; font-size: 0.85rem; margin-bottom: 12px; }
+
+.projects-row .tech-badge {
+  background: rgba(143, 155, 232, 0.18);
+  color: #e4e7ff;
+  border: 1px solid rgba(143, 155, 232, 0.4);
+}
+
+.projects-row .badge-wrap { justify-content: center; margin-bottom: 12px; }
+.projects-row .card-actions { justify-content: center; }
+.projects-row .link-btn { color: #ffffff; }
+.projects-row .link-btn.demo-light { color: #7dd3fc; }
+
+.projects-row .hover-hint {
+  display: block;
+  margin: 10px 0 0;
+  text-align: center;
+  color: #9fa6d8;
+}
+
+/* Back */
+.projects-row .card-back { align-items: center; justify-content: center; }
+
+.card-back-live,
+.card-back-wip {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+}
+
+.card-back-title { font-size: 1.05rem; font-weight: 800; color: #ffffff; }
+
+.projects-row .iframe-container {
+  height: 270px;
+  border-radius: 12px;
+  border: 1px solid rgba(143, 155, 232, 0.4);
+}
+
+.projects-row .preview-iframe {
+  width: 1200px;
+  height: 1290px;
+  transform: scale(0.21);
+}
+
+.card-back-wip { justify-content: center; gap: 12px; }
+.wip-icon { font-size: 2.6rem; }
+
+.wip-badge {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #241438;
+  background: linear-gradient(135deg, #ffb36b, #ff7a9c);
+}
+
+.wip-text { font-size: 0.85rem; line-height: 1.5; color: #d9d4f0; }
+
+.projects-row .visit-site-btn { margin-top: 10px; color: #ffffff; box-shadow: none; }
