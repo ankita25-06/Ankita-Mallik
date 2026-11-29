@@ -59,15 +59,15 @@ const IconArrowLeft = () => (
 );
 
 const PORTFOLIO_LETTERS = [
-  { char: "P", scale: 1.08, tilt: -8, yOffset: -5 },
-  { char: "O", scale: 0.94, tilt: 6, yOffset: 6 },
-  { char: "R", scale: 1.14, tilt: -5, yOffset: -7 },
-  { char: "T", scale: 0.98, tilt: 8, yOffset: 3 },
-  { char: "F", scale: 1.1, tilt: -6, yOffset: -5 },
-  { char: "O", scale: 0.92, tilt: 7, yOffset: 7 },
-  { char: "L", scale: 1.05, tilt: -5, yOffset: -3 },
-  { char: "I", scale: 0.96, tilt: 4, yOffset: 4 },
-  { char: "O", scale: 1.12, tilt: -8, yOffset: -4 }
+  { char: "P", scale: 1.12, tilt: -9, yOffset: -6 },
+  { char: "O", scale: 0.94, tilt: 7, yOffset: 8 },
+  { char: "R", scale: 1.16, tilt: -6, yOffset: -8 },
+  { char: "T", scale: 0.98, tilt: 9, yOffset: 4 },
+  { char: "F", scale: 1.08, tilt: -7, yOffset: -5 },
+  { char: "O", scale: 0.92, tilt: 8, yOffset: 9 },
+  { char: "L", scale: 1.06, tilt: -5, yOffset: -3 },
+  { char: "I", scale: 0.96, tilt: 5, yOffset: 5 },
+  { char: "O", scale: 1.14, tilt: -9, yOffset: -5 }
 ];
 
 export default function App() {
@@ -171,6 +171,7 @@ export default function App() {
 
   const profileData = {
     name: "Ankita Mallik",
+    yearBadge: "'26",
     statement: "Thoughtful code, curious systems, and quiet night-sky focus.",
     greeting: "Hello!",
     tagline: "Hope you enjoy my portfolio!",
@@ -265,17 +266,17 @@ export default function App() {
     }
   };
 
-  // Scroll-driven transforms: headline fades & drifts up, background & portrait drift down more slowly
+  // Headline fades & drifts up; background & portrait drift down more slowly
   const headlineOpacity = Math.max(0, 1 - scrollProgress * 1.45);
-  const headlineDriftY = -scrollProgress * 96;
-  const bgParallaxY = scrollProgress * 58;
-  const portraitParallaxY = scrollProgress * 42;
-  const statementOpacity = Math.min(1, Math.max(0, (scrollProgress - 0.35) / 0.55));
-  const statementTranslateY = (1 - statementOpacity) * 24;
+  const headlineDriftY = -scrollProgress * 104;
+  const bgParallaxY = scrollProgress * 64;
+  const portraitParallaxY = scrollProgress * 46;
+  const statementOpacity = Math.min(1, Math.max(0, (scrollProgress - 0.32) / 0.55));
+  const statementTranslateY = (1 - statementOpacity) * 26;
 
   return (
-    <div className={`app-container moon-theme ${themeClass}`}>
-      <div className={`portfolio-card moon-card ${themeClass}`}>
+    <div className={`app-container moon-theme fullscreen-shell ${themeClass}`}>
+      <div className={`portfolio-card moon-card fullscreen-card ${themeClass}`}>
         {/* Dark/Light Mode Toggle */}
         <button
           onClick={() => setDarkMode(!darkMode)}
@@ -288,10 +289,10 @@ export default function App() {
         {/* ==================== PAGE 1: HOME ==================== */}
         {currentPage === "home" && (
           <div>
-            {/* SCENE 1: MOON HERO WITH OVERLAPPING PORTRAIT & SCROLL PARALLAX */}
+            {/* SCENE 1: FULL-SCREEN REFERENCE-STYLE HERO WITH OVERLAPPING PORTRAIT */}
             <section
               ref={heroSceneRef}
-              className={`moon-hero-scene ${themeClass}`}
+              className={`moon-hero-scene fullscreen-hero ${themeClass}`}
               aria-label="Portfolio Hero"
             >
               {/* Slower-moving background layer for depth */}
@@ -301,7 +302,7 @@ export default function App() {
                 aria-hidden="true"
               />
 
-              {/* Giant chunky multi-size, multi-tilt headline (fades out & drifts up) */}
+              {/* Chunky tilted wordmark + year stamp + left-aligned name */}
               <div
                 className="moon-hero-headline-wrap"
                 style={{
@@ -309,23 +310,29 @@ export default function App() {
                   transform: `translate3d(0, ${headlineDriftY}px, 0)`
                 }}
               >
-                <h1 className="moon-hero-wordmark" aria-label="Portfolio">
-                  {PORTFOLIO_LETTERS.map((item, idx) => (
-                    <span
-                      key={idx}
-                      className="moon-hero-letter"
-                      style={{
-                        transform: `translateY(${item.yOffset}px) rotate(${item.tilt}deg) scale(${item.scale})`
-                      }}
-                    >
-                      {item.char}
-                    </span>
-                  ))}
-                </h1>
-                <p className="moon-hero-name">{profileData.name}</p>
+                <div className="moon-hero-wordmark-row">
+                  <h1 className="moon-hero-wordmark" aria-label="Portfolio">
+                    {PORTFOLIO_LETTERS.map((item, idx) => (
+                      <span
+                        key={idx}
+                        className="moon-hero-letter"
+                        style={{
+                          transform: `translateY(${item.yOffset}px) rotate(${item.tilt}deg) scale(${item.scale})`
+                        }}
+                      >
+                        {item.char}
+                      </span>
+                    ))}
+                  </h1>
+                  <span className="moon-hero-year">{profileData.yearBadge}</span>
+                </div>
+
+                <div className="moon-hero-subrow">
+                  <p className="moon-hero-name">{profileData.name}</p>
+                </div>
               </div>
 
-              {/* Portrait overlapping the letters & drifting downward more slowly */}
+              {/* Portrait overlapping the wordmark & drifting downward more slowly */}
               <div
                 className="moon-hero-portrait-wrap"
                 style={{
@@ -346,13 +353,13 @@ export default function App() {
 
             {/* SCENE 2: DARK NIGHT-SKY STATEMENT SCENE */}
             <section
-              className="moon-statement-scene"
+              className="moon-statement-scene fullscreen-statement"
               aria-label="Statement"
             >
               <p
                 className="moon-statement-text"
                 style={{
-                  opacity: darkMode ? Math.max(0.92, statementOpacity) : Math.max(0.25, statementOpacity),
+                  opacity: darkMode ? Math.max(0.92, statementOpacity) : Math.max(0.28, statementOpacity),
                   transform: `translate3d(0, ${statementTranslateY}px, 0)`
                 }}
               >
@@ -361,7 +368,7 @@ export default function App() {
             </section>
 
             {/* ABOUT & EDUCATION */}
-            <div className="hero-grid moon-content-start">
+            <div className="hero-grid moon-content-start fullscreen-section">
               <div className={`avatar-frame moon-avatar-frame ${themeClass}`}>
                 <img
                   src="/pixel_image.png"
@@ -401,7 +408,7 @@ export default function App() {
             </div>
 
             {/* SKILLS & EXPERIENCE */}
-            <div className={`middle-grid ${themeClass}`}>
+            <div className={`middle-grid fullscreen-section ${themeClass}`}>
               <div>
                 <h2 className="section-title moon-section-title">Skills</h2>
                 <div className="skills-grid">
@@ -431,7 +438,7 @@ export default function App() {
             </div>
 
             {/* PROJECTS SECTION */}
-            <div className={`projects-section ${themeClass}`}>
+            <div className={`projects-section fullscreen-section ${themeClass}`}>
               <h2 className="section-title moon-section-title">Projects</h2>
               <div className="cards-grid">
                 {profileData.projects.map((proj, idx) => {
@@ -515,7 +522,7 @@ export default function App() {
             </div>
 
             {/* INTERNSHIP SECTION (FIRST PAGE BANNER) */}
-            <div className={`projects-section ${themeClass}`}>
+            <div className={`projects-section fullscreen-section ${themeClass}`}>
               <h2 className="section-title moon-section-title">Internships</h2>
               <div
                 onClick={() => {
@@ -542,7 +549,7 @@ export default function App() {
             </div>
 
             {/* CONTACT FORM */}
-            <div className={`contact-section ${themeClass}`}>
+            <div className={`contact-section fullscreen-section ${themeClass}`}>
               <h2 className="section-title moon-section-title" style={{ textAlign: "center" }}>Get in Touch</h2>
               {submitted ? (
                 <div className="success-alert">Thank you for reaching out! Your message has been delivered to my inbox.</div>
@@ -580,7 +587,7 @@ export default function App() {
             </div>
 
             {/* FOOTER SOCIAL LINKS */}
-            <div className={`social-row ${themeClass}`}>
+            <div className={`social-row fullscreen-section ${themeClass}`}>
               <a href={profileData.contacts.email} title="Email" className={`social-circle moon-social ${themeClass}`}><IconMail /></a>
               <a href={profileData.contacts.phone} title="Phone" className={`social-circle moon-social ${themeClass}`}><IconPhone /></a>
               <a href={profileData.contacts.linkedin} target="_blank" rel="noreferrer" title="LinkedIn" className={`social-circle moon-social ${themeClass}`}><IconLinkedin /></a>
@@ -591,7 +598,7 @@ export default function App() {
 
         {/* ==================== PAGE 2: DEDICATED INTERNSHIP PAGE ==================== */}
         {currentPage === "internship" && (
-          <div>
+          <div className="fullscreen-section">
             <button
               onClick={() => {
                 setCurrentPage("home");
