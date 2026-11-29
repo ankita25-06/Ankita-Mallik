@@ -84,6 +84,11 @@ export default function App() {
   const heroSceneRef = useRef(null);
   const themeClass = darkMode ? "dark" : "light";
 
+  const goToPage = (page) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   useEffect(() => {
     if (currentPage !== "home") {
       setScrollProgress(0);
@@ -173,6 +178,8 @@ export default function App() {
     tagline: "Hope you enjoy my portfolio!",
     about:
       "I am a Computer Science & Engineering student passionate about building intelligent, practical web and AI solutions. My journey spans full-stack web development, machine learning, and multi-agent AI systems. Currently, as a Software Engineering Intern, I work on production web deployment, debugging, custom WordPress migrations, QA testing, and building scalable web applications for real-world clients. On the project front, I am actively engineering Zenith—an Agentic AI system designed to craft personalized master study plans for students—alongside ML projects like FelineHub and interactive AI game arenas.",
+    aboutExtended:
+      "I enjoy debugging within core logic, testing edge cases thoroughly, and building web and AI products that feel crisp, responsive, and intentional.",
     education: [
       {
         institution: "IIIT Bhubaneswar",
@@ -262,22 +269,23 @@ export default function App() {
     }
   };
 
-  // Scroll-driven values (p goes 0 → 1 across the pinned scene)
+  // Scroll-driven values (p goes 0 -> 1 across the 260vh pinned scene)
   const p = scrollProgress;
-  const headlineOpacity = clamp01(1 - p * 2.4);          // headline fades out
-  const headlineY = -p * 18;                              // ...drifting up (vh)
-  const portraitY = p * 34;                               // portrait slides down (vh)
+  const headlineOpacity = clamp01(1 - p * 2.4);
+  const headlineY = -p * 18;
+  const portraitY = p * 34;
   const portraitOpacity = clamp01(1 - (p - 0.2) * 2.2);
-  const bgY = p * 14;                                     // background layer, slower (vh)
-  const sceneTwoOpacity = clamp01((p - 0.3) / 0.3);       // dark scene fades in
-  const statementOpacity = clamp01((p - 0.55) / 0.25);    // then the sentence
-  const statementY = (1 - statementOpacity) * 28;         // px
+  const bgY = p * 14;
+  const sceneTwoOpacity = clamp01((p - 0.3) / 0.3);
+  const statementOpacity = clamp01((p - 0.55) / 0.25);
+  const statementY = (1 - statementOpacity) * 28;
 
   return (
     <div className={`app-container moon-theme fullscreen-shell ${themeClass}`}>
       <div className={`portfolio-card moon-card fullscreen-card ${themeClass}`}>
         {/* Dark/Light Mode Toggle */}
         <button
+          type="button"
           onClick={() => setDarkMode(!darkMode)}
           className={`theme-toggle-btn moon-toggle ${themeClass}`}
           title="Toggle Theme"
@@ -288,7 +296,7 @@ export default function App() {
         {/* ==================== PAGE 1: HOME ==================== */}
         {currentPage === "home" && (
           <div>
-            {/* PINNED SCROLL SCENE: hero → dark statement */}
+            {/* PINNED SCROLL SCENE: hero -> dark statement */}
             <section ref={heroSceneRef} className="moon-scroll-track" aria-label="Portfolio Hero">
               <div className="moon-sticky-stage">
                 <div className="moon-scene-one">
@@ -352,14 +360,14 @@ export default function App() {
 
             {/* ABOUT & EDUCATION */}
             <div className="hero-grid moon-content-start fullscreen-section">
-              <div className={`avatar-frame moon-avatar-frame ${themeClass}`}>
+              <div className={`avatar-frame tall-about-frame moon-avatar-frame ${themeClass}`}>
                 <img
                   src="/about_page.jpeg"
-                  alt="Ankita Mallik Pixel Art"
+                  alt="Ankita Mallik"
                   className="avatar-img"
                   onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = "/about_page.jpeg";
+                    e.target.src = "/hero_page.png";
                   }}
                 />
               </div>
@@ -372,6 +380,17 @@ export default function App() {
 
                 <p className={`hero-about ${themeClass}`}>{profileData.about}</p>
                 <p className={`hero-tagline ${themeClass}`}>{profileData.tagline}</p>
+
+                <div style={{ marginBottom: "24px" }}>
+                  <button
+                    type="button"
+                    onClick={() => goToPage("about")}
+                    className={`submit-btn moon-btn-accent ${themeClass}`}
+                    style={{ cursor: "pointer" }}
+                  >
+                    Open About Page →
+                  </button>
+                </div>
 
                 {/* Education */}
                 <div className="education-block">
@@ -508,10 +527,7 @@ export default function App() {
             <div className={`projects-section fullscreen-section ${themeClass}`}>
               <h2 className="section-title moon-section-title">Internships</h2>
               <div
-                onClick={() => {
-                  setCurrentPage("internship");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
+                onClick={() => goToPage("internship")}
                 className={`internship-banner moon-banner ${themeClass}`}
               >
                 <div>
@@ -579,14 +595,77 @@ export default function App() {
           </div>
         )}
 
-        {/* ==================== PAGE 2: DEDICATED INTERNSHIP PAGE ==================== */}
+        {/* ==================== PAGE 2: DEDICATED ABOUT PAGE ==================== */}
+        {currentPage === "about" && (
+          <div className="fullscreen-section">
+            <button
+              type="button"
+              onClick={() => goToPage("home")}
+              className={`back-btn ${themeClass}`}
+            >
+              <IconArrowLeft /> Back to Main Portfolio
+            </button>
+
+            <div className="hero-grid" style={{ marginTop: "8px" }}>
+              <div className={`avatar-frame tall-about-frame moon-avatar-frame ${themeClass}`}>
+                <img
+                  src="/about_page.jpeg"
+                  alt="Ankita Mallik"
+                  className="avatar-img"
+                  onError={(e) => {
+                    e.target.onerror = null;
+                    e.target.src = "/hero_page.png";
+                  }}
+                />
+              </div>
+
+              <div className={`internship-header-card moon-card-surface ${themeClass}`} style={{ marginBottom: 0 }}>
+                <span className={`internship-tag moon-tag ${themeClass}`}>About</span>
+                <h1 className="hero-title moon-heading" style={{ fontSize: "2.4rem", margin: "8px 0 16px 0" }}>
+                  {profileData.name}
+                </h1>
+                <p className={`hero-about ${themeClass}`} style={{ lineHeight: "1.75", fontSize: "1rem" }}>
+                  {profileData.about}
+                </p>
+                <p className={`hero-about ${themeClass}`} style={{ lineHeight: "1.75", fontSize: "1rem" }}>
+                  {profileData.aboutExtended}
+                </p>
+
+                <div className="education-block">
+                  <h2 className="section-title moon-section-title">Education</h2>
+                  {profileData.education.map((edu, idx) => (
+                    <div key={idx} className="education-item">
+                      <div className="education-header">
+                        {edu.institution}{" "}
+                        <span className={`education-degree ${themeClass}`}>| {edu.degree}</span>
+                      </div>
+                      <div className={`education-period ${themeClass}`}>{edu.period}</div>
+                      <p className={`education-details ${themeClass}`}>{edu.details}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div style={{ textAlign: "center", paddingTop: "20px" }} className={`social-row ${themeClass}`}>
+              <button
+                type="button"
+                onClick={() => goToPage("home")}
+                className={`submit-btn moon-btn-accent ${themeClass}`}
+                style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "8px" }}
+              >
+                <IconArrowLeft /> Return to Main Portfolio
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ==================== PAGE 3: DEDICATED INTERNSHIP PAGE ==================== */}
         {currentPage === "internship" && (
           <div className="fullscreen-section">
             <button
-              onClick={() => {
-                setCurrentPage("home");
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
+              type="button"
+              onClick={() => goToPage("home")}
               className={`back-btn ${themeClass}`}
             >
               <IconArrowLeft /> Back to Main Portfolio
@@ -640,10 +719,8 @@ export default function App() {
 
             <div style={{ textAlign: "center", paddingTop: "20px" }} className={`social-row ${themeClass}`}>
               <button
-                onClick={() => {
-                  setCurrentPage("home");
-                  window.scrollTo({ top: 0, behavior: "smooth" });
-                }}
+                type="button"
+                onClick={() => goToPage("home")}
                 className={`submit-btn moon-btn-accent ${themeClass}`}
                 style={{ cursor: "pointer", display: "inline-flex", alignItems: "center", gap: "8px" }}
               >
