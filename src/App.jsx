@@ -9,12 +9,6 @@ const IconMail = () => (
   </svg>
 );
 
-const IconPhone = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-  </svg>
-);
-
 const IconLinkedin = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/>
@@ -127,8 +121,7 @@ export default function App() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [hoveredCard, setHoveredCard] = useState(null);
-  const [pinnedCard, setPinnedCard] = useState(null);
+  const [flippedCard, setFlippedCard] = useState(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pendingSection, setPendingSection] = useState(null);
@@ -140,6 +133,7 @@ export default function App() {
 
   const heroSceneRef = useRef(null);
   const gridRef = useRef(null);
+  const lastPointerRef = useRef("mouse");
   const projectsRowRef = useRef(null);
   const cellRef = useRef(null);
   const themeClass = darkMode ? "dark" : "light";
@@ -309,7 +303,7 @@ export default function App() {
           Accept: "application/json"
         },
         body: JSON.stringify({
-          access_key: "8e80507d-e759-4a62-8842-0d9d70d64375",
+          access_key: import.meta.env.VITE_WEB3FORMS_KEY || "YOUR_WEB3FORMS_ACCESS_KEY_HERE",
           name: formData.name,
           email: formData.email,
           message: formData.message,
@@ -415,7 +409,7 @@ export default function App() {
       }
     ],
     contacts: {
-      email: "mailto:mallikankitapriyadarsini@gmail.com",
+      email: "https://mail.google.com/mail/?view=cm&fs=1&to=mallikankitapriyadarsini@gmail.com&su=Hello%20Ankita",
       phone: "tel:+918984519558",
       linkedin: "https://linkedin.com/in/ankita-mallik-22164738a",
       github: "https://github.com/ankita25-06"
@@ -662,14 +656,26 @@ export default function App() {
 
               <div ref={projectsRowRef} className="projects-row">
                 {profileData.projects.map((proj, idx) => {
-                  const isFlipped = hoveredCard === proj.id || pinnedCard === proj.id;
+                  const isFlipped = flippedCard === proj.id;
 
                   return (
                     <div
                       key={proj.id}
-                      onMouseEnter={() => setHoveredCard(proj.id)}
-                      onMouseLeave={() => setHoveredCard(null)}
-                      onClick={() => setPinnedCard(pinnedCard === proj.id ? null : proj.id)}
+                      tabIndex={0}
+                      onPointerDown={(e) => { lastPointerRef.current = e.pointerType; }}
+                      onPointerEnter={(e) => { if (e.pointerType === "mouse") setFlippedCard(proj.id); }}
+                      onPointerLeave={(e) => { if (e.pointerType === "mouse") setFlippedCard(null); }}
+                      onClick={() => {
+                        // mouse users flip by hovering; tap/touch/pen toggles the flip
+                        if (lastPointerRef.current === "mouse") return;
+                        setFlippedCard((f) => (f === proj.id ? null : proj.id));
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setFlippedCard((f) => (f === proj.id ? null : proj.id));
+                        }
+                      }}
                       className="flip-card-perspective"
                     >
                       <div className={`flip-card-inner ${isFlipped ? "flipped" : ""}`}>
@@ -817,14 +823,20 @@ export default function App() {
                       </button>
                     </form>
                   )}
+
+                  <p className="contact-mail-line">
+                    Prefer email?{" "}
+                    <a href={profileData.contacts.email} target="_blank" rel="noreferrer" className="contact-mail-link">
+                      <IconMail /> mallikankitapriyadarsini@gmail.com
+                    </a>
+                  </p>
                 </div>
               </div>
             </div>
 
             {/* FOOTER SOCIAL LINKS */}
             <div className={`social-row fullscreen-section ${themeClass}`}>
-              <a href={profileData.contacts.email} title="Email" className={`social-circle moon-social ${themeClass}`}><IconMail /></a>
-              <a href={profileData.contacts.phone} title="Phone" className={`social-circle moon-social ${themeClass}`}><IconPhone /></a>
+              <a href={profileData.contacts.email} target="_blank" rel="noreferrer" title="Email" className={`social-circle moon-social ${themeClass}`}><IconMail /></a>
               <a href={profileData.contacts.linkedin} target="_blank" rel="noreferrer" title="LinkedIn" className={`social-circle moon-social ${themeClass}`}><IconLinkedin /></a>
               <a href={profileData.contacts.github} target="_blank" rel="noreferrer" title="GitHub" className={`social-circle moon-social ${themeClass}`}><IconGithub /></a>
             </div>
@@ -989,6 +1001,21 @@ export default function App() {
           </div>
           <div className="footer-content">
             <p className="footer-name">{profileData.name}</p>
+            <nav className="footer-links" aria-label="Footer navigation">
+              {NAV_LINKS.map((link) => (
+                <button
+                  key={link.id}
+                  type="button"
+                  className="footer-link"
+                  onClick={() => goToSection(link.id)}
+                >
+                  {link.label}
+                </button>
+              ))}
+            </nav>
+            <button type="button" className="back-to-top" onClick={() => scrollToId("top")}>
+              ↑ Back to top
+            </button>
             <p className="footer-note">Thanks for visiting my portfolio ✨</p>
             <p className="footer-copy">© 2026 {profileData.name}. All rights reserved.</p>
           </div>
