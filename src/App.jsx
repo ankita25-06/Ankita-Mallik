@@ -1000,22 +1000,24 @@ export default function App() {
             ))}
           </div>
           <div className="footer-content">
+            <div className="footer-top">
+              <nav className="footer-links" aria-label="Footer navigation">
+                {NAV_LINKS.map((link) => (
+                  <button
+                    key={link.id}
+                    type="button"
+                    className="footer-link"
+                    onClick={() => goToSection(link.id)}
+                  >
+                    {link.label}
+                  </button>
+                ))}
+              </nav>
+              <button type="button" className="back-to-top" onClick={() => scrollToId("top")}>
+                ↑ Back to top
+              </button>
+            </div>
             <p className="footer-name">{profileData.name}</p>
-            <nav className="footer-links" aria-label="Footer navigation">
-              {NAV_LINKS.map((link) => (
-                <button
-                  key={link.id}
-                  type="button"
-                  className="footer-link"
-                  onClick={() => goToSection(link.id)}
-                >
-                  {link.label}
-                </button>
-              ))}
-            </nav>
-            <button type="button" className="back-to-top" onClick={() => scrollToId("top")}>
-              ↑ Back to top
-            </button>
             <p className="footer-note">Thanks for visiting my portfolio ✨</p>
             <p className="footer-copy">© 2026 {profileData.name}. All rights reserved.</p>
           </div>
