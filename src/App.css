@@ -93,56 +93,6 @@ body {
   padding-top: 72px;
 }
 
-/* ===== Custom dot cursor ===== */
-body.has-custom-cursor,
-body.has-custom-cursor * {
-  cursor: none !important;
-}
-
-/* keep the normal text cursor inside form fields */
-body.has-custom-cursor input,
-body.has-custom-cursor textarea {
-  cursor: text !important;
-}
-
-.cursor-dot {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 0;
-  height: 0;
-  z-index: 9999;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.cursor-dot.visible { opacity: 1; }
-.cursor-dot.is-text { opacity: 0 !important; }
-
-.cursor-dot-core {
-  position: absolute;
-  left: -6px;
-  top: -6px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #9b6bff;
-  box-shadow:
-    0 0 0 2px rgba(245, 213, 224, 0.6),
-    0 0 16px rgba(155, 107, 255, 0.7);
-  transition: transform 0.18s ease, background-color 0.18s ease;
-}
-
-/* grows into a soft circle over clickable things */
-.cursor-dot.is-link .cursor-dot-core {
-  transform: scale(2.6);
-  background: rgba(155, 107, 255, 0.35);
-}
-
-.cursor-dot.is-down .cursor-dot-core { transform: scale(0.7); }
-.cursor-dot.is-link.is-down .cursor-dot-core { transform: scale(2); }
-
 /* ===== Header / Navigation ===== */
 .site-header {
   position: fixed;
@@ -314,6 +264,32 @@ body.has-custom-cursor textarea {
   background: rgba(143, 155, 232, 0.28);
   border: 1px solid rgba(245, 213, 224, 0.5);
   transition: transform 0.12s ease-out;
+}
+
+/* Hero-only cursor: small, bright dot. Normal cursor everywhere else. */
+.moon-sticky-stage { cursor: none; }
+
+.hero-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 6;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, #ffffff 0%, #e0c8ff 60%, #c4a6ff 100%);
+  box-shadow: 0 0 10px 3px rgba(224, 200, 255, 0.95), 0 0 24px 8px rgba(155, 107, 255, 0.65);
+  transition: opacity 0.2s ease;
+  will-change: transform;
+}
+
+.hero-cursor.visible { opacity: 1; }
+
+@media (hover: none) {
+  .moon-sticky-stage { cursor: auto; }
+  .hero-cursor { display: none; }
 }
 
 .moon-hero-headline-wrap {
@@ -1593,7 +1569,6 @@ body.has-custom-cursor textarea {
   .moon-scroll-track { height: auto; }
   .moon-sticky-stage { position: relative; height: 100vh; }
   .moon-hero-grid-cell { transition: none; }
-  .cursor-dot-core { transition: none; }
   .moon-hero-bg-layer,
   .moon-hero-headline-wrap,
   .moon-hero-portrait-wrap {

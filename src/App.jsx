@@ -115,62 +115,6 @@ const WAVE_LAYERS = [
   { cls: "wave-c", opacity: 0.35, width: 1.5 }
 ];
 
-// Custom dot cursor (mouse / trackpad only)
-function CursorDot() {
-  const dotRef = useRef(null);
-
-  useEffect(() => {
-    const finePointer =
-      window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-    if (!finePointer) return;
-
-    const dot = dotRef.current;
-    if (!dot) return;
-
-    document.body.classList.add("has-custom-cursor");
-
-    const onMove = (e) => {
-      dot.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-      dot.classList.add("visible");
-    };
-
-    const onOver = (e) => {
-      const target = e.target;
-      if (!(target instanceof Element)) return;
-      dot.classList.toggle("is-text", !!target.closest("input, textarea"));
-      dot.classList.toggle(
-        "is-link",
-        !!target.closest("a, button, [role='button'], .flip-card-perspective, .internship-banner")
-      );
-    };
-
-    const onDown = () => dot.classList.add("is-down");
-    const onUp = () => dot.classList.remove("is-down");
-    const onLeave = () => dot.classList.remove("visible");
-
-    window.addEventListener("pointermove", onMove, { passive: true });
-    document.addEventListener("pointerover", onOver, { passive: true });
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("pointerup", onUp);
-    document.documentElement.addEventListener("mouseleave", onLeave);
-
-    return () => {
-      document.body.classList.remove("has-custom-cursor");
-      window.removeEventListener("pointermove", onMove);
-      document.removeEventListener("pointerover", onOver);
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("pointerup", onUp);
-      document.documentElement.removeEventListener("mouseleave", onLeave);
-    };
-  }, []);
-
-  return (
-    <div ref={dotRef} className="cursor-dot" aria-hidden="true">
-      <span className="cursor-dot-core" />
-    </div>
-  );
-}
-
 export default function App() {
   const [darkMode, setDarkMode] = useState(false); // light by default
   const [currentPage, setCurrentPage] = useState("home");
@@ -189,6 +133,7 @@ export default function App() {
 
   const heroSceneRef = useRef(null);
   const gridRef = useRef(null);
+  const heroCursorRef = useRef(null);
   const lastPointerRef = useRef("mouse");
   const projectsRowRef = useRef(null);
   const cellRef = useRef(null);
@@ -237,6 +182,12 @@ export default function App() {
     grid.style.setProperty("--my", `${y}px`);
     grid.classList.add("active");
 
+    // Hero-only cursor dot (small + bright); native cursor is hidden only inside the hero
+    if (heroCursorRef.current && e.pointerType === "mouse") {
+      heroCursorRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+      heroCursorRef.current.classList.add("visible");
+    }
+
     if (cellRef.current) {
       const cx = Math.floor(x / GRID_SIZE) * GRID_SIZE;
       const cy = Math.floor(y / GRID_SIZE) * GRID_SIZE;
@@ -246,6 +197,7 @@ export default function App() {
 
   const handleHeroPointerLeave = () => {
     if (gridRef.current) gridRef.current.classList.remove("active");
+    if (heroCursorRef.current) heroCursorRef.current.classList.remove("visible");
   };
 
   useEffect(() => {
@@ -482,8 +434,6 @@ export default function App() {
 
   return (
     <div className={`app-container moon-theme fullscreen-shell ${themeClass}`}>
-      <CursorDot />
-
       <div className={`portfolio-card moon-card fullscreen-card ${themeClass}`}>
         {/* ==================== HEADER / NAVIGATION ==================== */}
         <header className="site-header">
@@ -548,6 +498,9 @@ export default function App() {
                   <div ref={gridRef} className="moon-hero-grid" aria-hidden="true">
                     <div ref={cellRef} className="moon-hero-grid-cell" />
                   </div>
+
+                  {/* Hero-only cursor dot */}
+                  <div ref={heroCursorRef} className="hero-cursor" aria-hidden="true" />
 
                   <div
                     className="moon-hero-headline-wrap"
