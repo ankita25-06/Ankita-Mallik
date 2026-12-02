@@ -93,6 +93,56 @@ body {
   padding-top: 72px;
 }
 
+/* ===== Custom dot cursor ===== */
+body.has-custom-cursor,
+body.has-custom-cursor * {
+  cursor: none !important;
+}
+
+/* keep the normal text cursor inside form fields */
+body.has-custom-cursor input,
+body.has-custom-cursor textarea {
+  cursor: text !important;
+}
+
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.cursor-dot.visible { opacity: 1; }
+.cursor-dot.is-text { opacity: 0 !important; }
+
+.cursor-dot-core {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #9b6bff;
+  box-shadow:
+    0 0 0 2px rgba(245, 213, 224, 0.6),
+    0 0 16px rgba(155, 107, 255, 0.7);
+  transition: transform 0.18s ease, background-color 0.18s ease;
+}
+
+/* grows into a soft circle over clickable things */
+.cursor-dot.is-link .cursor-dot-core {
+  transform: scale(2.6);
+  background: rgba(155, 107, 255, 0.35);
+}
+
+.cursor-dot.is-down .cursor-dot-core { transform: scale(0.7); }
+.cursor-dot.is-link.is-down .cursor-dot-core { transform: scale(2); }
+
 /* ===== Header / Navigation ===== */
 .site-header {
   position: fixed;
@@ -1382,9 +1432,32 @@ body {
   opacity: 0.7;
 }
 
-/* Light mode footer: soft lavender fading into mauve */
+/* ===== Light mode footer: soft lavender with dark, readable text ===== */
 .app-container.light .site-footer {
-  background: linear-gradient(180deg, transparent 0%, #d9c3e8 35%, #8b6aa8 100%);
+  background: linear-gradient(180deg, transparent 0%, #ead9f3 35%, #c9a8e0 100%);
+}
+
+/* waves a bit stronger so they show on the light background */
+.app-container.light .footer-waves { color: #6d3fd0; }
+.app-container.light .footer-wave.wave-b { color: #9b6bff; }
+.app-container.light .footer-wave.wave-c { color: #5b34b5; }
+
+.app-container.light .footer-content { color: #241438; }
+.app-container.light .footer-name { color: #241438; }
+
+.app-container.light .footer-link { color: #2b1650; }
+.app-container.light .footer-link:hover { color: #6c3b6e; }
+
+.app-container.light .footer-note { color: #3a2468; }
+.app-container.light .footer-copy { color: #3a2468; opacity: 0.85; }
+
+.app-container.light .back-to-top {
+  color: #241438;
+  border-color: rgba(108, 59, 110, 0.55);
+  background: rgba(155, 107, 255, 0.18);
+}
+.app-container.light .back-to-top:hover {
+  background: rgba(155, 107, 255, 0.35);
 }
 
 /* ===== Moon palette overrides ===== */
@@ -1520,6 +1593,7 @@ body {
   .moon-scroll-track { height: auto; }
   .moon-sticky-stage { position: relative; height: 100vh; }
   .moon-hero-grid-cell { transition: none; }
+  .cursor-dot-core { transition: none; }
   .moon-hero-bg-layer,
   .moon-hero-headline-wrap,
   .moon-hero-portrait-wrap {
