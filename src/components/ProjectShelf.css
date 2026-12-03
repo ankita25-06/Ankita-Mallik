@@ -1,0 +1,63 @@
+.shelf { width: 100%; overflow-x: auto; padding: 32px 8px 8px; }
+.shelf-books {
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 12px; width: max-content; min-width: 100%; margin: 0 auto;
+}
+
+.book {
+  position: relative; overflow: hidden; cursor: pointer;
+  width: 64px; height: var(--h);
+  border-radius: 8px 8px 2px 2px;
+  background: var(--c-light); color: #2a1f3d;
+  box-shadow: 0 8px 20px rgba(60, 30, 110, 0.25);
+  transition: width .5s ease, height .5s ease, transform .5s ease;
+  outline: none;
+}
+.book.open { width: 300px; height: 390px; transform: translateY(-8px); }
+.book:focus-visible { box-shadow: 0 0 0 3px #7c5cff; }
+.book.pinned { box-shadow: 0 0 0 2px rgba(255,255,255,.7), 0 12px 28px rgba(60,30,110,.4); }
+
+.shelf.dark .book { background: var(--c-dark); color: #fff; }
+
+/* Spine */
+.book-spine {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: space-between; padding: 20px 0;
+  transition: opacity .3s;
+}
+.book.open .book-spine { opacity: 0; pointer-events: none; }
+.book-spine-title {
+  writing-mode: vertical-rl; font-weight: 700; letter-spacing: .04em;
+  font-size: .95rem; white-space: nowrap;
+}
+.book-num { font-size: .85rem; font-weight: 800; opacity: .75; }
+.book-bar { width: 32px; height: 6px; border-radius: 4px; background: rgba(255,255,255,.55); }
+
+/* Open content */
+.book-content {
+  position: absolute; top: 0; left: 0; width: 300px; height: 100%;
+  box-sizing: border-box; padding: 24px;
+  display: flex; flex-direction: column; gap: 12px;
+  opacity: 0; pointer-events: none; transition: opacity .25s;
+}
+.book.open .book-content { opacity: 1; pointer-events: auto; transition-delay: .2s; }
+
+.book-title { margin: 0; font-size: 1.3rem; font-weight: 800; }
+.book-desc { margin: 0; font-size: .9rem; line-height: 1.55; }
+.book-tech { display: flex; flex-wrap: wrap; gap: 6px; }
+.book-chip {
+  padding: 4px 10px; border-radius: 999px; font-size: .75rem; font-weight: 600;
+  background: rgba(255,255,255,.45);
+}
+.shelf.dark .book-chip { background: rgba(255,255,255,.18); }
+
+.book-links { margin-top: auto; display: flex; gap: 16px; font-weight: 700; font-size: .9rem; }
+.book-links a { display: inline-flex; align-items: center; gap: 4px; color: inherit; text-decoration: none; }
+.book-links a:hover { text-decoration: underline; }
+.book-wip { font-size: .8rem; font-style: italic; opacity: .8; }
+
+.shelf-board {
+  height: 10px; max-width: 760px; margin: 0 auto; border-radius: 6px;
+  background: rgba(150, 120, 220, .55); box-shadow: 0 4px 10px rgba(60,30,110,.25);
+}

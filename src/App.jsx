@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import ProjectShelf from "./components/ProjectShelf";
 import "./App.css";
 
 // Inline SVG Icons
@@ -121,7 +122,6 @@ export default function App() {
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [flippedCard, setFlippedCard] = useState(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [pendingSection, setPendingSection] = useState(null);
@@ -134,15 +134,9 @@ export default function App() {
   const heroSceneRef = useRef(null);
   const gridRef = useRef(null);
   const heroCursorRef = useRef(null);
-  const lastPointerRef = useRef("mouse");
-  const projectsRowRef = useRef(null);
   const cellRef = useRef(null);
   const themeClass = darkMode ? "dark" : "light";
 
-  const scrollProjects = (dir) => {
-    const row = projectsRowRef.current;
-    if (row) row.scrollBy({ left: dir * 320, behavior: "smooth" });
-  };
 
   const goToPage = (page) => {
     setCurrentPage(page);
@@ -651,104 +645,11 @@ export default function App() {
               </div>
             </div>
 
-            {/* PROJECTS SECTION — horizontal card row */}
+            {/* PROJECTS SECTION — bookshelf */}
             <div id="projects" className={`projects-section fullscreen-section nav-target ${themeClass}`}>
-              <div className="projects-head">
-                <h2 className="section-title moon-section-title" style={{ marginBottom: 0 }}>Projects</h2>
-                <div className="projects-nav">
-                  <button type="button" className="projects-nav-btn" onClick={() => scrollProjects(-1)} aria-label="Previous projects">
-                    <IconArrowLeft />
-                  </button>
-                  <button type="button" className="projects-nav-btn" onClick={() => scrollProjects(1)} aria-label="Next projects">
-                    <span style={{ display: "inline-flex", transform: "rotate(180deg)" }}><IconArrowLeft /></span>
-                  </button>
-                </div>
-              </div>
-
-              <div ref={projectsRowRef} className="projects-row">
-                {profileData.projects.map((proj, idx) => {
-                  const isFlipped = flippedCard === proj.id;
-
-                  return (
-                    <div
-                      key={proj.id}
-                      tabIndex={0}
-                      onPointerDown={(e) => { lastPointerRef.current = e.pointerType; }}
-                      onPointerEnter={(e) => { if (e.pointerType === "mouse") setFlippedCard(proj.id); }}
-                      onPointerLeave={(e) => { if (e.pointerType === "mouse") setFlippedCard(null); }}
-                      onClick={() => {
-                        // mouse users flip by hovering; tap/touch/pen toggles the flip
-                        if (lastPointerRef.current === "mouse") return;
-                        setFlippedCard((f) => (f === proj.id ? null : proj.id));
-                      }}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" || e.key === " ") {
-                          e.preventDefault();
-                          setFlippedCard((f) => (f === proj.id ? null : proj.id));
-                        }
-                      }}
-                      className="flip-card-perspective"
-                    >
-                      <div className={`flip-card-inner ${isFlipped ? "flipped" : ""}`}>
-                        {/* Front */}
-                        <div className="card-front">
-                          <div className="card-num" aria-hidden="true">{String(idx + 1).padStart(2, "0")}</div>
-                          <div className="card-front-body">
-                            <h3 className="card-title">{proj.title}</h3>
-                            <p className="card-desc">{proj.description}</p>
-                          </div>
-
-                          <div>
-                            <div className="badge-wrap">
-                              {proj.tech.map((t, i) => (
-                                <span key={i} className="tech-badge">{t}</span>
-                              ))}
-                            </div>
-
-                            <div className="card-actions">
-                              <a href={proj.github} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="link-btn">
-                                GitHub <IconExternalLink />
-                              </a>
-                              {proj.live && (
-                                <a href={proj.live} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="link-btn demo-light">
-                                  Live Demo <IconExternalLink />
-                                </a>
-                              )}
-                            </div>
-                            <span className="hover-hint">Hover or tap to flip</span>
-                          </div>
-                        </div>
-
-                        {/* Back: live website, or "working project" */}
-                        <div className="card-back">
-                          {proj.live ? (
-                            <div className="card-back-live">
-                              <h4 className="card-back-title">{proj.title}</h4>
-                              <div className="iframe-container">
-                                <iframe src={proj.live} title={`${proj.title} Preview`} className="preview-iframe" scrolling="no" loading="lazy" />
-                              </div>
-                              <a href={proj.live} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="visit-site-btn moon-btn-accent">
-                                Open Live Site <IconExternalLink />
-                              </a>
-                            </div>
-                          ) : (
-                            <div className="card-back-wip">
-                              <div className="wip-icon">🛠️</div>
-                              <h4 className="card-back-title">{proj.title}</h4>
-                              <span className="wip-badge">Working Project</span>
-                              <p className="wip-text">This one is still being built. The live site will be up soon!</p>
-                              <a href={proj.github} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="visit-site-btn moon-btn-accent">
-                                View Source <IconExternalLink />
-                              </a>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+  <h2 className="section-title moon-section-title">Projects</h2>
+  <ProjectShelf projects={profileData.projects} themeClass={themeClass} />
+</div>
 
             {/* INTERNSHIP SECTION (FIRST PAGE BANNER) */}
             <div id="internships" className={`projects-section fullscreen-section nav-target ${themeClass}`}>
