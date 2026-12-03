@@ -43,7 +43,7 @@ const IconExternalLink = () => (
   </svg>
 );
 
-const Deco = ({ d }) => (
+export const Deco = ({ d }) => (
   <div
     className={`deco-book ${d.shape} ${d.lean ? "lean" : ""}`}
     aria-hidden="true"

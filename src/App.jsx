@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import ProjectShelf from "./components/ProjectShelf";
+import InternshipShelf from "./components/InternshipShelf";
 import "./App.css";
 
 // Inline SVG Icons
@@ -847,44 +848,13 @@ export default function App() {
               </p>
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: "24px", marginBottom: "40px" }}>
-              {profileData.internshipsList.map((item) => (
-                <div
-                  key={item.id}
-                  className={`internship-header-card moon-card-surface ${themeClass}`}
-                  style={{ margin: 0, display: "flex", flexDirection: "column", gap: "16px" }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: "12px" }}>
-                    <div>
-                      <span className={`internship-tag moon-tag ${themeClass}`}>{item.period}</span>
-                      <h2 style={{ fontSize: "1.4rem", fontWeight: "800", marginTop: "4px" }}>{item.role}</h2>
-                    </div>
-                    {item.certificateUrl ? (
-                      <a href={item.certificateUrl} target="_blank" rel="noreferrer" className="submit-btn moon-btn-accent" style={{ textDecoration: "none", fontSize: "0.85rem", padding: "10px 16px" }}>
-                        View Certificate <IconExternalLink />
-                      </a>
-                    ) : (
-                      <span style={{ fontSize: "0.8rem", color: "#9ca3af", fontStyle: "italic" }}>Certificate coming soon</span>
-                    )}
-                  </div>
-
-                  <p className={`hero-about ${themeClass}`} style={{ lineHeight: "1.6", margin: 0 }}>
-                    {item.description}
-                  </p>
-
-                  <div>
-                    <h4 style={{ fontSize: "0.95rem", fontWeight: "700", marginBottom: "8px" }}>Key Responsibilities & What I Did:</h4>
-                    <ul style={{ paddingLeft: "20px", display: "flex", flexDirection: "column", gap: "6px" }}>
-                      {item.keyTasks.map((task, idx) => (
-                        <li key={idx} className={`hero-about ${themeClass}`} style={{ fontSize: "0.9rem", lineHeight: "1.5" }}>
-                          {task}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <div style={{ marginBottom: "40px" }}>
+  <InternshipShelf
+    internships={profileData.internshipsList}
+    themeClass={themeClass}
+    full
+  />
+</div>
 
             <div style={{ textAlign: "center", paddingTop: "20px" }} className={`social-row ${themeClass}`}>
               <button
