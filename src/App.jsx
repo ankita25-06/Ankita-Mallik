@@ -414,11 +414,20 @@ export default function App() {
   id: "flight-agent",
   title: "Flight Agent",
   description:
-    "An AI agent that helps users search and plan flights. (Replace this with one or two lines on what yours actually does.)",
-  tech: ["Python", "LLM","React"],
+          "An autonomous AI agent designed to search, compare, and assist with flight itineraries and travel planning workflows using agentic AI patterns.",
+        tech: ["Python", "AI Agents", "LangChain / LLM", "REST API"],
   github: "https://github.com/ankita25-06/Flight-agent",
   live: "https://redeye-flights.vercel.app/" 
-}
+},
+{
+        id: "titanic",
+        title: "Titanic Survival Prediction Model",
+        description:
+          "An interactive machine learning web application predicting passenger survival on the Titanic based on passenger attributes using scikit-learn models and Streamlit.",
+        tech: ["Python", "Pandas", "Scikit-Learn", "Streamlit"],
+        github: "https://github.com/ankita25-06/titanic_survival-app",
+        live: "https://titanicsurvival-app-t4fw5fxs7d8kcp3ez9jek2.streamlit.app/",
+      }
     ],
     contacts: {
       email: "https://mail.google.com/mail/?view=cm&fs=1&to=mallikankitapriyadarsini@gmail.com&su=Hello%20Ankita",
