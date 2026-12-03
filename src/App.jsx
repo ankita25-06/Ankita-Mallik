@@ -408,7 +408,16 @@ export default function App() {
         tech: ["JavaScript", "React", "Tailwind CSS", "Vite"],
         github: "https://github.com/ankita25-06/PTCG-game",
         live: "https://ptcg-game-blush.vercel.app/"
-      }
+      },
+      {
+  id: "flight-agent",
+  title: "Flight Agent",
+  description:
+    "An AI agent that helps users search and plan flights. (Replace this with one or two lines on what yours actually does.)",
+  tech: ["Python", "LLM","React"],
+  github: "https://github.com/ankita25-06/Flight-agent",
+  live: "https://redeye-flights.vercel.app/" 
+}
     ],
     contacts: {
       email: "https://mail.google.com/mail/?view=cm&fs=1&to=mallikankitapriyadarsini@gmail.com&su=Hello%20Ankita",
