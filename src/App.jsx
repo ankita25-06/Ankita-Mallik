@@ -138,7 +138,6 @@ export default function App() {
   const cellRef = useRef(null);
   const themeClass = darkMode ? "dark" : "light";
 
-
   const goToPage = (page) => {
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -306,7 +305,7 @@ export default function App() {
           Accept: "application/json"
         },
         body: JSON.stringify({
-          access_key: import.meta.env.VITE_WEB3FORMS_KEY || "YOUR_WEB3FORMS_ACCESS_KEY_HERE",
+          access_key: import.meta.env.VITE_WEB3FORMS_KEY || "8e80507d-e759-4a62-8842-0d9d70d64375", // public key, safe in client code
           name: formData.name,
           email: formData.email,
           message: formData.message,
@@ -320,7 +319,8 @@ export default function App() {
         setFormData({ name: "", email: "", message: "" });
         setTimeout(() => setSubmitted(false), 5000);
       } else {
-        alert("Something went wrong. Please try again.");
+        console.error("Web3Forms error:", result);
+        alert(`Something went wrong: ${result.message || "please try again."}`);
       }
     } catch (err) {
       alert("Error sending message. Please check your internet connection.");
@@ -411,22 +411,22 @@ export default function App() {
         live: "https://ptcg-game-blush.vercel.app/"
       },
       {
-  id: "flight-agent",
-  title: "Flight Agent",
-  description:
+        id: "flight-agent",
+        title: "Flight Agent",
+        description:
           "An autonomous AI agent designed to search, compare, and assist with flight itineraries and travel planning workflows using agentic AI patterns.",
         tech: ["Python", "AI Agents", "LangChain / LLM", "REST API"],
-  github: "https://github.com/ankita25-06/Flight-agent",
-  live: "https://redeye-flights.vercel.app/" 
-},
-{
+        github: "https://github.com/ankita25-06/Flight-agent",
+        live: "https://redeye-flights.vercel.app/"
+      },
+      {
         id: "titanic",
         title: "Titanic Survival Prediction Model",
         description:
           "An interactive machine learning web application predicting passenger survival on the Titanic based on passenger attributes using scikit-learn models and Streamlit.",
         tech: ["Python", "Pandas", "Scikit-Learn", "Streamlit"],
         github: "https://github.com/ankita25-06/titanic_survival-app",
-        live: "https://titanicsurvival-app-t4fw5fxs7d8kcp3ez9jek2.streamlit.app/",
+        live: "https://titanicsurvival-app-t4fw5fxs7d8kcp3ez9jek2.streamlit.app/"
       }
     ],
     contacts: {
@@ -666,9 +666,9 @@ export default function App() {
 
             {/* PROJECTS SECTION — bookshelf */}
             <div id="projects" className={`projects-section fullscreen-section nav-target ${themeClass}`}>
-  <h2 className="section-title moon-section-title">Projects</h2>
-  <ProjectShelf projects={profileData.projects} themeClass={themeClass} />
-</div>
+              <h2 className="section-title moon-section-title">Projects</h2>
+              <ProjectShelf projects={profileData.projects} themeClass={themeClass} />
+            </div>
 
             {/* INTERNSHIP SECTION (FIRST PAGE BANNER) */}
             <div id="internships" className={`projects-section fullscreen-section nav-target ${themeClass}`}>
@@ -858,12 +858,12 @@ export default function App() {
             </div>
 
             <div style={{ marginBottom: "40px" }}>
-  <InternshipShelf
-    internships={profileData.internshipsList}
-    themeClass={themeClass}
-    full
-  />
-</div>
+              <InternshipShelf
+                internships={profileData.internshipsList}
+                themeClass={themeClass}
+                full
+              />
+            </div>
 
             <div style={{ textAlign: "center", paddingTop: "20px" }} className={`social-row ${themeClass}`}>
               <button
