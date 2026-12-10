@@ -82,7 +82,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const GRID_SIZE = 56; // must match --grid-size in App.css
 
 // Resume file: place it in the /public folder with exactly this name
-const RESUME_FILE = "Ankita Priyadarsini Mallik resume.pdf";
+const RESUME_FILE = "Ankita Priyadarsini Mallik Resume.pdf";
 const RESUME_URL = encodeURI(`/${RESUME_FILE}`);
 
 const NAV_LINKS = [
