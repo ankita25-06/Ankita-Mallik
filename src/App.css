@@ -1315,3 +1315,57 @@ body {
   .skill-slide { transition: none; }
   .type-cursor { animation: none; }
 }
+
+/* ===== Resume buttons ===== */
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+/* anchors styled like the site's buttons */
+a.submit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* outlined "View Resume" button */
+.submit-btn.resume-outline {
+  background: transparent;
+  color: var(--moon-plum);
+  border: 2px solid var(--moon-plum);
+}
+
+.submit-btn.resume-outline.dark {
+  color: #c8cff9;
+  border-color: rgba(143, 155, 232, 0.6);
+}
+
+.submit-btn.resume-outline:hover {
+  background: rgba(155, 107, 255, 0.15);
+}
+
+/* header: Resume pill */
+.site-nav-resume {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  background: linear-gradient(135deg, #8f9be8, #9b6bff);
+  color: #ffffff;
+}
+
+.site-nav-resume:hover {
+  background: linear-gradient(135deg, #9b6bff, #ff6b8b);
+  color: #ffffff;
+}
+
+/* footer: Resume link looks like the other footer links */
+a.footer-link {
+  text-decoration: none;
+  display: inline-block;
+}

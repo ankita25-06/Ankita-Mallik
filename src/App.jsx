@@ -69,9 +69,21 @@ const IconClose = () => (
   </svg>
 );
 
+const IconDownload = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+    <polyline points="7 10 12 15 17 10"/>
+    <line x1="12" y1="15" x2="12" y2="3"/>
+  </svg>
+);
+
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 const GRID_SIZE = 56; // must match --grid-size in App.css
+
+// Resume file: place it in the /public folder with exactly this name
+const RESUME_FILE = "Ankita Priyadarsini Mallik resume.pdf";
+const RESUME_URL = encodeURI(`/${RESUME_FILE}`);
 
 const NAV_LINKS = [
   { id: "about", label: "About" },
@@ -466,6 +478,15 @@ export default function App() {
                   {link.label}
                 </button>
               ))}
+              <a
+                className="site-nav-link site-nav-resume"
+                href={RESUME_URL}
+                target="_blank"
+                rel="noreferrer"
+                onClick={() => setMenuOpen(false)}
+              >
+                Resume
+              </a>
             </nav>
 
             <div className="site-header-actions">
@@ -581,7 +602,7 @@ export default function App() {
                 <p className={`hero-about ${themeClass}`}>{profileData.aboutShort}</p>
                 <p className={`hero-tagline ${themeClass}`}>{profileData.tagline}</p>
 
-                <div style={{ marginBottom: "24px" }}>
+                <div className="about-actions">
                   <button
                     type="button"
                     onClick={() => goToPage("about")}
@@ -590,6 +611,21 @@ export default function App() {
                   >
                     Open About Page →
                   </button>
+                  <a
+                    href={RESUME_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`submit-btn resume-outline ${themeClass}`}
+                  >
+                    View Resume <IconExternalLink />
+                  </a>
+                  <a
+                    href={RESUME_URL}
+                    download={RESUME_FILE}
+                    className={`submit-btn moon-btn-accent ${themeClass}`}
+                  >
+                    <IconDownload /> Download Resume
+                  </a>
                 </div>
 
                 {/* Education */}
@@ -810,6 +846,24 @@ export default function App() {
                   {profileData.aboutExtended}
                 </p>
 
+                <div className="about-actions">
+                  <a
+                    href={RESUME_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`submit-btn resume-outline ${themeClass}`}
+                  >
+                    View Resume <IconExternalLink />
+                  </a>
+                  <a
+                    href={RESUME_URL}
+                    download={RESUME_FILE}
+                    className={`submit-btn moon-btn-accent ${themeClass}`}
+                  >
+                    <IconDownload /> Download Resume
+                  </a>
+                </div>
+
                 <div className="education-block">
                   <h2 className="section-title moon-section-title">Education</h2>
                   {profileData.education.map((edu, idx) => (
@@ -912,6 +966,9 @@ export default function App() {
                     {link.label}
                   </button>
                 ))}
+                <a className="footer-link" href={RESUME_URL} target="_blank" rel="noreferrer">
+                  Resume
+                </a>
               </nav>
               <button type="button" className="back-to-top" onClick={() => scrollToId("top")}>
                 ↑ Back to top
