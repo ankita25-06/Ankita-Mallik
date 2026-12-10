@@ -444,7 +444,7 @@ export default function App() {
     contacts: {
       email: "https://mail.google.com/mail/?view=cm&fs=1&to=mallikankitapriyadarsini@gmail.com&su=Hello%20Ankita",
       phone: "tel:+918984519558",
-      linkedin: "https://linkedin.com/in/ankita-mallik-22164738a",
+      linkedin: "https://www.linkedin.com/in/ankita-mallik-22164738a",
       github: "https://github.com/ankita25-06"
     }
   };
