@@ -379,17 +379,15 @@ export default function App() {
     internshipsList: [
       {
         id: "intern-1",
-        role: "Software Engineering & QA Testing Intern",
+        role: "Web Development Intern",
         company: "Paid Internship",
-        period: "2026 – Present",
+        period: "July 2026 – Present",
         description:
-          "Engaged in full-stack web development, client site production deployments, core WordPress migrations, and rigorous quality assurance testing.",
+        "Engaged in full-stack web development, production deployments, WordPress migrations, analytics and SEO configuration, and automated form pipeline management.",
         keyTasks: [
-          "Executed full site conversions and custom WordPress migrations with zero downtime.",
-          "Conducted comprehensive QA testing, debugging, and quality checks to identify and resolve execution bugs.",
-          "Diagnosed and resolved complex frontend styling discrepancies and responsive layout errors.",
-          "Integrated custom HTML5, CSS3, and JavaScript landing pages for client platforms.",
-          "Managed GitHub codebases and collaborated on Cloudflare Worker application setups."
+          "Full-Stack & WordPress Development: Converted static HTML templates into dynamic WordPress sites and executed end-to-end website migrations, custom HTML/CSS integrations, live deployments, and cross-browser UI debugging across multiple production client websites.",
+          "Analytics, SEO & Conversion Optimization: Configured Google Tag Manager (GTM) and GA4 custom event tracking (whatsapp_click, phone_click, form_submit, configurator_click), built lead-capture workflows with custom forms and noindex redirect pages, and optimized Open Graph metadata to improve user engagement and tracking accuracy.",
+          "Serverless & Automated Form Pipelines: Collaborated via GitHub on multi-developer web repositories, contributed to serverless backend workflows using Cloudflare Workers, and audited/maintained Google Apps Script form-to-Google-Sheets data pipelines with automated email notifications."
         ],
         certificateUrl: ""
       }
